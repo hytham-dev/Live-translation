@@ -212,6 +212,9 @@ impl LmStudioClient {
         let http = reqwest::Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
+            // The server is the operator's own, usually on this computer: a system
+            // proxy must not intercept loopback caption text on its way there.
+            .no_proxy()
             .build()
             .map_err(|error| AppError::with(id::LMSTUDIO_UNREACHABLE, error))?;
         Ok(Self { config, http })

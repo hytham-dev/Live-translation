@@ -44,7 +44,10 @@ fn answers_are_cleaned_of_wrapping_quotes_only() {
     assert_eq!(prompt::clean("  Hola a todos. \n"), "Hola a todos.");
     assert_eq!(prompt::clean("\"Hola a todos.\""), "Hola a todos.");
     assert_eq!(prompt::clean("«Hola a todos.»"), "Hola a todos.");
-    assert_eq!(prompt::clean("Dijo \"hola\" y se fue."), "Dijo \"hola\" y se fue.");
+    assert_eq!(
+        prompt::clean("Dijo \"hola\" y se fue."),
+        "Dijo \"hola\" y se fue."
+    );
 }
 
 #[test]
@@ -52,7 +55,9 @@ fn sse_pieces_reassemble_across_chunk_boundaries() {
     let mut parser = SseParser::default();
     let mut deltas = parser.feed("data: {\"choices\":[{\"delta\":{\"content\":\"Ho");
     assert!(deltas.is_empty());
-    deltas.extend(parser.feed("la\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" a todos\"}}]}\n"));
+    deltas.extend(
+        parser.feed("la\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" a todos\"}}]}\n"),
+    );
     deltas.extend(parser.feed("data: [DONE]\n"));
     assert_eq!(deltas, ["Hola", " a todos"]);
     assert!(parser.done);
@@ -124,7 +129,10 @@ async fn a_line_translates_over_streamed_sse() {
     assert_eq!(answer, "Hola a todos.");
     assert_eq!(interims, ["Hola", "Hola a todos."]);
     let request = server.await.unwrap();
-    assert!(request.starts_with("POST /v1/chat/completions"), "{request}");
+    assert!(
+        request.starts_with("POST /v1/chat/completions"),
+        "{request}"
+    );
     assert!(request.contains("\"stream\":true"), "{request}");
     assert!(request.contains("Hello everyone."), "{request}");
     // No model was configured, so none is sent: LM Studio uses the loaded one.
@@ -133,7 +141,8 @@ async fn a_line_translates_over_streamed_sse() {
 
 #[tokio::test]
 async fn a_missing_model_is_its_own_error() {
-    let body = r#"{"error":{"message":"Model 'translategemma-4b' not found","code":"model_not_found"}}"#;
+    let body =
+        r#"{"error":{"message":"Model 'translategemma-4b' not found","code":"model_not_found"}}"#;
     let (base, _server) = serve_once(http("404 Not Found", "application/json", body)).await;
     let mut config = config(&base);
     config.model = "translategemma-4b".into();

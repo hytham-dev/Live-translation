@@ -10,7 +10,9 @@ mod session;
 #[cfg(test)]
 mod tests;
 
-pub use client::{DEFAULT_BASE_URL, LmStudioClient, LmStudioConfig};
+#[cfg(test)]
+pub use client::DEFAULT_BASE_URL;
+pub use client::LmStudioConfig;
 pub use session::{Segment, Translator, spawn};
 
 use crate::types::{Origin, StartOptions};

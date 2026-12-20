@@ -85,11 +85,7 @@ pub fn system_prompt(target: TargetLanguage, glossary: &[String]) -> String {
 
 /// The messages for one caption line: the system instruction, the previous lines as
 /// user/assistant pairs (oldest first), then the line itself.
-pub fn messages(
-    system: &str,
-    previous: &[(String, String)],
-    line: &str,
-) -> Vec<Message> {
+pub fn messages(system: &str, previous: &[(String, String)], line: &str) -> Vec<Message> {
     let mut messages = Vec::with_capacity(2 + previous.len() * 2);
     messages.push(Message {
         role: "system",

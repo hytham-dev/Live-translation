@@ -63,6 +63,7 @@ impl LmStudioConfig {
 
     /// Whether caption text stays on this computer. Anything else is the operator's
     /// explicit choice of server, and the setup sheet says so before Start.
+    #[cfg(test)]
     pub fn is_loopback(&self) -> bool {
         reqwest::Url::parse(&self.base_url)
             .ok()
@@ -216,10 +217,6 @@ impl LmStudioClient {
         Ok(Self { config, http })
     }
 
-    pub fn config(&self) -> &LmStudioConfig {
-        &self.config
-    }
-
     fn request(&self, path: &str) -> reqwest::RequestBuilder {
         let request = self.http.post(self.config.endpoint(path));
         match &self.config.api_key {
@@ -271,6 +268,7 @@ impl LmStudioClient {
     }
 
     /// The model ids the server offers, for the setup sheet's connection test.
+    #[cfg(test)]
     pub async fn list_models(&self) -> Result<Vec<String>, AppError> {
         let request = self.http.get(self.config.endpoint("models"));
         let request = match &self.config.api_key {

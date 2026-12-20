@@ -199,8 +199,8 @@ describe('the two Whisper tasks', () => {
 	});
 
 	it('run the same keyless local engine, and only they do', () => {
-		expect(PROVIDERS.filter(isLocalWhisper)).toEqual(['whisper', 'whisper-translate']);
-		for (const provider of ['whisper', 'whisper-translate'] as const) {
+		expect(PROVIDERS.filter(isLocalWhisper)).toEqual(['whisper', 'whisper-translate', 'lmstudio']);
+		for (const provider of ['whisper', 'whisper-translate', 'lmstudio'] as const) {
 			expect(providerRequiresKey(provider)).toBe(false);
 			expect(rateText(PROVIDER_META[provider], en)).toBe(en.cost.free);
 			// Free whatever runs: two sources and an hour cost nothing.

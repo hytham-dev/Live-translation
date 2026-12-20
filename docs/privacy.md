@@ -15,7 +15,9 @@ Live Translation & Subtitles is a desktop application for Windows, macOS and Lin
 with three modes of operation:
 
 - local multilingual speech transcription using Whisper or Cohere Transcribe on your computer,
-  or translation into English using Whisper;
+  translation into English using Whisper, or translation into another language by a model in
+  LM Studio (or another OpenAI-compatible server you configure), which receives caption text
+  only, never audio — on your own computer unless you enter another server's address;
 - optional cloud captioning or translation through a provider you choose and configure: Google
   Gemini, OpenAI, Mistral, DeepL or Alibaba Cloud (Qwen LiveTranslate); and
 - a scripted demonstration of the caption display, overlay, timer, level meter, transcript and

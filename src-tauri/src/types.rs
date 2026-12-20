@@ -130,6 +130,10 @@ pub enum Provider {
     /// serves the other mode, so `can_translate` stays a plain function of the provider.
     #[serde(rename = "whisper-translate")]
     WhisperTranslate,
+    /// Local Whisper transcription with translation by a model in LM Studio (or any
+    /// OpenAI-compatible server): the same local pipeline, then text translation
+    /// into the caption language, lifting Whisper's English-only limit.
+    LmStudio,
 }
 
 impl Provider {
@@ -145,7 +149,8 @@ impl Provider {
             | Provider::Qwen
             | Provider::OnDevice
             | Provider::Whisper
-            | Provider::WhisperTranslate => 16_000,
+            | Provider::WhisperTranslate
+            | Provider::LmStudio => 16_000,
         }
     }
 
@@ -166,13 +171,18 @@ impl Provider {
                 | Provider::DeepL
                 | Provider::Qwen
                 | Provider::WhisperTranslate
+                | Provider::LmStudio
         )
     }
 
     /// Whether the session runs the local Whisper pipeline — model, CPU gate, spool, pending
-    /// audio — rather than a realtime client. Both Whisper tasks do; only the task differs.
+    /// audio — rather than a realtime client. Both Whisper tasks do, and LM Studio
+    /// translation transcribes with the same pipeline before translating the text.
     pub fn is_local_whisper(self) -> bool {
-        matches!(self, Provider::Whisper | Provider::WhisperTranslate)
+        matches!(
+            self,
+            Provider::Whisper | Provider::WhisperTranslate | Provider::LmStudio
+        )
     }
 
     /// Whether the engine takes the session's names and terms (`glossary`). Gemini Live Translate
@@ -342,6 +352,14 @@ pub struct StartOptions {
     /// the engine, so switching away and back does not lose it.
     #[serde(default)]
     pub glossary: Vec<String>,
+    /// LM Studio engine: the OpenAI-compatible base URL. Absent means LM Studio's
+    /// own local server (`lmstudio::DEFAULT_BASE_URL`).
+    #[serde(default)]
+    pub lmstudio_base_url: Option<String>,
+    /// LM Studio engine: the model id to ask for. Absent or empty means whichever
+    /// model the server has loaded.
+    #[serde(default)]
+    pub lmstudio_model: Option<String>,
 }
 
 fn graphics_by_default() -> bool {

@@ -227,12 +227,19 @@ describe('names and terms', () => {
 					.split(/\s*\|\s*/)
 					.map((name) => name.trim().replace('Provider::', ''))
 			);
-		expect(arm('SHORT_LIST_TERMS')).toEqual(['Gemini', 'Mistral', 'OpenAiTranscribe', 'Qwen']);
+		expect(arm('SHORT_LIST_TERMS')).toEqual([
+			'Gemini',
+			'LmStudio',
+			'Mistral',
+			'OpenAiTranscribe',
+			'Qwen'
+		]);
 		expect(arm('MAX_TERMS')).toEqual(['GeminiTranscribe']);
 		expect(glossaryEngineLimit('gemini')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('mistral')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('openai-transcribe')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('qwen')).toBe(SHORT_LIST_TERMS);
+		expect(glossaryEngineLimit('lmstudio')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('gemini-transcribe')).toBe(MAX_GLOSSARY_TERMS);
 	});
 });

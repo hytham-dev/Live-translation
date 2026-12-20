@@ -22,6 +22,7 @@ mod glossary;
 mod history;
 mod hotkeys;
 mod lifecycle;
+mod lmstudio;
 mod mistral;
 mod ondevice;
 mod openai;

@@ -26,7 +26,7 @@ pub const SHORT_LIST_TERMS: usize = 100;
 pub fn engine_limit(provider: Provider) -> Option<usize> {
     match provider {
         Provider::GeminiTranscribe => Some(MAX_TERMS),
-        Provider::Gemini | Provider::Mistral | Provider::OpenAiTranscribe | Provider::Qwen => {
+        Provider::Gemini | Provider::Mistral | Provider::OpenAiTranscribe | Provider::Qwen | Provider::LmStudio => {
             Some(SHORT_LIST_TERMS)
         }
         _ => None,

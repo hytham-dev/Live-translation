@@ -63,7 +63,7 @@ pub(super) fn validate_start(options: &StartOptions) -> Result<()> {
         // Whisper's translate task writes English only.
         anyhow::ensure!(
             !options.provider.is_local_whisper(),
-            "Whisper translates into English only; it has no second caption language"
+            "The local pipeline writes one caption language; it has no second caption language"
         );
         anyhow::ensure!(
             second != options.target_language,

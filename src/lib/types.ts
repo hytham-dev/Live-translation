@@ -44,7 +44,8 @@ export const PROVIDERS = [
 	'qwen',
 	'ondevice',
 	'whisper',
-	'whisper-translate'
+	'whisper-translate',
+	'lmstudio'
 ] as const;
 export type Provider = (typeof PROVIDERS)[number];
 /** The local engine's models: Whisper's four, then Cohere Transcribe 2's two, which the Cohere
@@ -310,6 +311,12 @@ export interface StartOptions {
 	 *  Absent or empty means none. Within the limits in `glossary.ts`, which the core checks
 	 *  again at Start. */
 	glossary?: string[];
+	/** LM Studio engine: the OpenAI-compatible base URL. Absent means LM Studio's
+	 *  own local server. Keep in sync with `StartOptions` in types.rs. */
+	lmstudioBaseUrl?: string;
+	/** LM Studio engine: the model id to ask for. Absent or empty means whichever
+	 *  model the server has loaded. */
+	lmstudioModel?: string;
 }
 
 /** Continue one source of the running session with another engine, from the fallback banner

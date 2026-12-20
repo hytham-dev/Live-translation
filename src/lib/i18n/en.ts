@@ -287,6 +287,7 @@ export const en = {
 	engine: {
 		whisper: 'Whisper',
 		'whisper-translate': 'Whisper',
+		lmstudio: 'LM Studio',
 		gemini: 'Gemini',
 		'gemini-transcribe': 'Gemini',
 		openai: 'OpenAI',
@@ -322,6 +323,7 @@ export const en = {
 		vendor: {
 			whisper: 'On this computer',
 			'whisper-translate': 'On this computer',
+			lmstudio: 'LM Studio',
 			gemini: 'Google Gemini',
 			'gemini-transcribe': 'Google Gemini',
 			openai: 'OpenAI',
@@ -336,11 +338,17 @@ export const en = {
 		model: {
 			whisper: 'Whisper or Cohere Transcribe',
 			'whisper-translate': 'Whisper · into English only',
+			lmstudio: 'Whisper + local model',
 			ondevice: 'Bundled sample · deterministic'
 		},
 		/** One line under DeepL in the engine picker: why an operator might choose it. */
 		deeplNote:
 			'Experimental, not yet tried in a live session. Known for its translation quality; provider based in the EU. Needs a paid DeepL API plan (Growth or higher).',
+		lmstudioNote:
+			'Transcribes on this computer with Whisper, then translates the text with a model in LM Studio. Start the LM Studio local server and load a translation model first; caption text goes only to the server address below.',
+		lmstudioBaseUrl: 'LM Studio server address',
+		lmstudioModel: 'Model',
+		lmstudioModelHint: 'Loaded model',
 		/** Under the spoken-language choice, for OpenAI's subtitles. */
 		openaiLanguageHint:
 			'Sent to OpenAI as a hint to the language spoken. Choose it when you know it; with automatic detection, OpenAI recognises the language itself.',
@@ -352,6 +360,8 @@ export const en = {
 				'Audio is processed on this computer. Pending audio uses a temporary file, deleted when processing ends. No API charges.',
 			'whisper-translate':
 				'Audio is processed on this computer. Pending audio uses a temporary file, deleted when processing ends. No API charges.',
+			lmstudio:
+				'Audio is transcribed on this computer. Caption text goes to the LM Studio server you configured — on this computer by default. No API charges.',
 			gemini:
 				'Gemini: input billed on wall clock, output only while it translates — pauses and slide changes lower this.',
 			'gemini-transcribe':
@@ -1236,6 +1246,12 @@ export const en = {
 			'DeepL Voice needs a paid DeepL API plan; free API keys, which end in :fx, cannot open a voice session',
 		providerStopped: 'The provider ended the session',
 		providerReconnecting: 'The connection dropped; reconnecting',
+		lmstudioUnreachable:
+			'LM Studio did not answer — check it is running with its local server started',
+		lmstudioModel:
+			'LM Studio does not have that model loaded — load it in LM Studio, or clear the model name to use the loaded one',
+		lmstudioTimeout: 'LM Studio took too long over a caption line',
+		lmstudioRequest: 'LM Studio refused the translation request',
 		zoomLink:
 			'This is not a Zoom caption link. In the meeting, choose Set up manual captioner and copy the API token again',
 		zoomRefused:

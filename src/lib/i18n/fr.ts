@@ -270,6 +270,7 @@ export const fr: Messages = {
 	engine: {
 		whisper: 'Whisper',
 		'whisper-translate': 'Whisper',
+		lmstudio: 'LM Studio',
 		gemini: 'Gemini',
 		'gemini-transcribe': 'Gemini',
 		openai: 'OpenAI',
@@ -305,6 +306,7 @@ export const fr: Messages = {
 		vendor: {
 			whisper: 'Sur cet ordinateur',
 			'whisper-translate': 'Sur cet ordinateur',
+			lmstudio: 'LM Studio',
 			gemini: 'Google Gemini',
 			'gemini-transcribe': 'Google Gemini',
 			openai: 'OpenAI',
@@ -319,11 +321,17 @@ export const fr: Messages = {
 		model: {
 			whisper: 'Whisper ou Cohere Transcribe',
 			'whisper-translate': 'Whisper · vers l’anglais uniquement',
+			lmstudio: 'Whisper + modèle local',
 			ondevice: 'Échantillon fourni · déterministe'
 		},
 		/** One line under DeepL in the engine picker: why an operator might choose it. */
 		deeplNote:
 			'Expérimental, pas encore essayé en séance réelle. Réputé pour la qualité de ses traductions ; fournisseur établi dans l’UE. Nécessite un forfait API DeepL payant (Growth ou supérieur).',
+		lmstudioNote:
+			'Transcrit sur cet ordinateur avec Whisper, puis traduit le texte avec un modèle dans LM Studio. Démarrez d’abord le serveur local de LM Studio et chargez un modèle de traduction ; le texte des sous-titres ne va qu’à l’adresse du serveur ci-dessous.',
+		lmstudioBaseUrl: 'Adresse du serveur LM Studio',
+		lmstudioModel: 'Modèle',
+		lmstudioModelHint: 'Modèle chargé',
 		/** Under the spoken-language choice, for OpenAI's subtitles. */
 		openaiLanguageHint:
 			'Transmise à OpenAI pour indiquer la langue parlée. Choisissez-la si vous la connaissez ; en détection automatique, OpenAI reconnaît la langue lui-même.',
@@ -335,6 +343,8 @@ export const fr: Messages = {
 				'Le son est traité sur cet ordinateur. Le son en attente est conservé dans un fichier temporaire, supprimé à la fin du traitement. Aucun frais d’API.',
 			'whisper-translate':
 				'Le son est traité sur cet ordinateur. Le son en attente est conservé dans un fichier temporaire, supprimé à la fin du traitement. Aucun frais d’API.',
+			lmstudio:
+				'Le son est transcrit sur cet ordinateur. Le texte des sous-titres va au serveur LM Studio que vous avez configuré — sur cet ordinateur par défaut. Aucun frais d’API.',
 			gemini:
 				'Gemini : l’entrée est facturée au temps réel, la sortie uniquement pendant la traduction — les pauses et les changements de diapositive font baisser ce montant.',
 			'gemini-transcribe':
@@ -1199,6 +1209,12 @@ export const fr: Messages = {
 			'DeepL Voice nécessite un forfait API DeepL payant ; les clés API gratuites, qui se terminent par :fx, ne peuvent pas ouvrir de session vocale',
 		providerStopped: 'Le fournisseur a mis fin à la session',
 		providerReconnecting: 'La connexion a été perdue ; reconnexion en cours',
+		lmstudioUnreachable:
+			'LM Studio n’a pas répondu — vérifiez qu’il fonctionne avec son serveur local démarré',
+		lmstudioModel:
+			'LM Studio n’a pas ce modèle chargé : chargez-le dans LM Studio, ou effacez le nom du modèle pour utiliser celui qui est chargé',
+		lmstudioTimeout: 'LM Studio a pris trop de temps pour une ligne de sous-titre',
+		lmstudioRequest: 'LM Studio a refusé la demande de traduction',
 		zoomLink:
 			'Ce n’est pas un lien de sous-titrage Zoom. Pendant la réunion, choisissez Configurer le sous-titreur manuel et copiez de nouveau le jeton d’API',
 		zoomRefused:

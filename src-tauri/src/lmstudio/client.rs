@@ -25,6 +25,16 @@ pub const DEFAULT_MAX_TOKENS: u32 = 80;
 /// A caption that has not finished in this long is stale; the next line matters more.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Bounds on what a server can make this process hold. The server is the
+/// operator's own, but a broken or impersonated one must not fill memory with a
+/// newline-free stream, an endless answer, or a giant error body: a caption line
+/// and its translation are both small.
+pub(super) const MAX_SSE_LINE_BYTES: usize = 64 * 1024;
+pub(super) const MAX_ANSWER_BYTES: usize = 8 * 1024;
+const MAX_ERROR_BODY_BYTES: usize = 16 * 1024;
+#[cfg(test)]
+const MAX_MODELS_BODY_BYTES: usize = 1024 * 1024;
+const MAX_ERROR_MESSAGE_CHARS: usize = 300;
 
 /// One LM Studio source: where the server is, which model it should run, and the
 /// caption language its answers are written in. No `Debug`: the optional key is a
@@ -115,16 +125,25 @@ struct Delta {
 
 /// The error body LM Studio and other OpenAI-compatible servers answer with:
 /// `{ "error": { "message": …, "code": … } }`, or a bare `{ "message": … }`.
-fn error_message(body: &str) -> String {
+pub(super) fn error_message(body: &str) -> String {
+    // Server-controlled text reaches the status detail and the log, so it is
+    // truncated whichever shape it arrives in.
+    let truncate = |message: &str| {
+        message
+            .trim()
+            .chars()
+            .take(MAX_ERROR_MESSAGE_CHARS)
+            .collect::<String>()
+    };
     let Ok(value) = serde_json::from_str::<serde_json::Value>(body) else {
-        return body.trim().chars().take(300).collect();
+        return truncate(body);
     };
     value
         .get("error")
         .and_then(|error| error.get("message"))
         .or_else(|| value.get("message"))
         .and_then(serde_json::Value::as_str)
-        .map(|message| message.trim().to_string())
+        .map(truncate)
         .unwrap_or_default()
 }
 
@@ -168,35 +187,107 @@ fn classify_transport(error: &reqwest::Error) -> AppError {
 #[derive(Default)]
 pub struct SseParser {
     buffer: String,
+    /// Dropping the rest of an overlong line until its newline resynchronises
+    /// the stream; the buffer never grows past `MAX_SSE_LINE_BYTES`.
+    discarding: bool,
     pub done: bool,
 }
 
 impl SseParser {
     /// Feed one piece of the body; the answer pieces it completes come back in order.
+    /// A line longer than the cap is dropped whole, and parsing resumes at the
+    /// next line.
     pub fn feed(&mut self, piece: &str) -> Vec<String> {
-        self.buffer.push_str(piece);
         let mut deltas = Vec::new();
-        while let Some(end) = self.buffer.find('\n') {
-            let line: String = self.buffer.drain(..=end).collect();
-            let line = line.trim();
-            let Some(data) = line.strip_prefix("data:") else {
-                continue;
-            };
-            let data = data.trim();
-            if data == "[DONE]" {
-                self.done = true;
+        let mut rest = piece;
+        while !rest.is_empty() {
+            if self.discarding {
+                match rest.find('\n') {
+                    Some(end) => {
+                        rest = &rest[end + 1..];
+                        self.discarding = false;
+                    }
+                    None => break,
+                }
                 continue;
             }
-            if let Ok(chunk) = serde_json::from_str::<ChatChunk>(data) {
-                for choice in chunk.choices {
-                    if let Some(content) = choice.delta.content.filter(|c| !c.is_empty()) {
-                        deltas.push(content);
-                    }
+            let room = MAX_SSE_LINE_BYTES.saturating_sub(self.buffer.len());
+            match rest.find('\n') {
+                Some(end) if end < room => {
+                    self.buffer.push_str(&rest[..=end]);
+                    rest = &rest[end + 1..];
+                    let line = std::mem::take(&mut self.buffer);
+                    self.line(line.trim(), &mut deltas);
+                }
+                Some(end) => {
+                    // The completed line would pass the cap: drop it whole.
+                    self.buffer.clear();
+                    rest = &rest[end + 1..];
+                }
+                None if rest.len() <= room => {
+                    self.buffer.push_str(rest);
+                    break;
+                }
+                None => {
+                    self.buffer.clear();
+                    self.discarding = true;
+                    break;
                 }
             }
         }
         deltas
     }
+
+    fn line(&mut self, line: &str, deltas: &mut Vec<String>) {
+        let Some(data) = line.strip_prefix("data:") else {
+            return;
+        };
+        let data = data.trim();
+        if data == "[DONE]" {
+            self.done = true;
+            return;
+        }
+        if let Ok(chunk) = serde_json::from_str::<ChatChunk>(data) {
+            for choice in chunk.choices {
+                if let Some(content) = choice.delta.content.filter(|c| !c.is_empty()) {
+                    deltas.push(content);
+                }
+            }
+        }
+    }
+}
+
+/// Append a delta up to the answer cap, on a character boundary. True when the
+/// answer is full and the rest of the stream is not worth reading.
+fn push_capped(answer: &mut String, delta: &str) -> bool {
+    let room = MAX_ANSWER_BYTES.saturating_sub(answer.len());
+    if delta.len() <= room {
+        answer.push_str(delta);
+    } else {
+        let mut end = room;
+        while end > 0 && !delta.is_char_boundary(end) {
+            end -= 1;
+        }
+        answer.push_str(&delta[..end]);
+    }
+    answer.len() >= MAX_ANSWER_BYTES
+}
+
+/// Read a response body up to a byte limit, lossily. Past the limit the rest is
+/// dropped with the response instead of held in memory.
+async fn read_capped(response: reqwest::Response, limit: usize) -> String {
+    let mut body: Vec<u8> = Vec::new();
+    let mut stream = response.bytes_stream();
+    while body.len() < limit {
+        match stream.next().await {
+            Some(Ok(piece)) => {
+                let take = piece.len().min(limit - body.len());
+                body.extend_from_slice(&piece[..take]);
+            }
+            _ => break,
+        }
+    }
+    String::from_utf8_lossy(&body).into_owned()
 }
 
 /// The HTTP client, built once per source and kept for the session: caption lines
@@ -215,6 +306,10 @@ impl LmStudioClient {
             // The server is the operator's own, usually on this computer: a system
             // proxy must not intercept loopback caption text on its way there.
             .no_proxy()
+            // A redirect would re-POST the caption text to wherever it points,
+            // somewhere the configured server did not answer from. The answer
+            // comes from that server itself or not at all.
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|error| AppError::with(id::LMSTUDIO_UNREACHABLE, error))?;
         Ok(Self { config, http })
@@ -251,7 +346,7 @@ impl LmStudioClient {
             .map_err(|error| classify_transport(&error))?;
         let status = response.status();
         if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
+            let body = read_capped(response, MAX_ERROR_BODY_BYTES).await;
             return Err(classify_refusal(status, &body));
         }
         let mut parser = SseParser::default();
@@ -259,11 +354,17 @@ impl LmStudioClient {
         let mut stream = response.bytes_stream();
         while let Some(piece) = stream.next().await {
             let piece = piece.map_err(|error| classify_transport(&error))?;
+            let mut full = false;
             for delta in parser.feed(&String::from_utf8_lossy(&piece)) {
-                answer.push_str(&delta);
+                full = push_capped(&mut answer, &delta);
                 on_delta(&answer);
+                if full {
+                    break;
+                }
             }
-            if parser.done {
+            // `max_tokens` asks the server to stop; the cap is what makes a
+            // server that ignores it stop costing memory and time.
+            if parser.done || full {
                 break;
             }
         }
@@ -284,13 +385,10 @@ impl LmStudioClient {
             .map_err(|error| classify_transport(&error))?;
         let status = response.status();
         if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
+            let body = read_capped(response, MAX_ERROR_BODY_BYTES).await;
             return Err(classify_refusal(status, &body));
         }
-        let body = response
-            .text()
-            .await
-            .map_err(|error| classify_transport(&error))?;
+        let body = read_capped(response, MAX_MODELS_BODY_BYTES).await;
         let value: serde_json::Value = serde_json::from_str(&body)
             .map_err(|error| AppError::with(id::LMSTUDIO_REQUEST, error))?;
         Ok(value

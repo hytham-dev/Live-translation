@@ -5,7 +5,9 @@
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-use super::client::{LmStudioClient, LmStudioConfig, SseParser};
+use super::client::{
+    LmStudioClient, LmStudioConfig, MAX_ANSWER_BYTES, MAX_SSE_LINE_BYTES, SseParser, error_message,
+};
 use super::prompt;
 use crate::errors::id;
 use crate::types::{Origin, TargetLanguage};
@@ -61,6 +63,27 @@ fn sse_pieces_reassemble_across_chunk_boundaries() {
     deltas.extend(parser.feed("data: [DONE]\n"));
     assert_eq!(deltas, ["Hola", " a todos"]);
     assert!(parser.done);
+}
+
+#[test]
+fn an_overlong_sse_line_is_dropped_and_the_next_line_parses() {
+    let mut parser = SseParser::default();
+    // One line past the cap, split across pieces with no newline until late.
+    let flood = "x".repeat(MAX_SSE_LINE_BYTES);
+    assert!(parser.feed(&flood).is_empty());
+    assert!(parser.feed(&flood).is_empty());
+    let deltas =
+        parser.feed("\ndata: {\"choices\":[{\"delta\":{\"content\":\"Hola\"}}]}\ndata: [DONE]\n");
+    assert_eq!(deltas, ["Hola"]);
+    assert!(parser.done);
+}
+
+#[test]
+fn error_messages_are_truncated_whichever_shape_they_arrive_in() {
+    let long = "e".repeat(5_000);
+    let json = format!(r#"{{"error":{{"message":"{long}"}}}}"#);
+    assert_eq!(error_message(&json).chars().count(), 300);
+    assert_eq!(error_message(&long).chars().count(), 300);
 }
 
 #[test]
@@ -153,6 +176,52 @@ async fn a_missing_model_is_its_own_error() {
         .unwrap_err();
     assert_eq!(error.id, id::LMSTUDIO_MODEL);
     assert!(error.detail.unwrap().contains("not found"));
+}
+
+#[tokio::test]
+async fn a_redirect_is_refused_not_followed_with_the_caption() {
+    let response = "HTTP/1.1 307 Temporary Redirect\r\n\
+                    location: http://127.0.0.1:1/v1/chat/completions\r\n\
+                    content-length: 0\r\nconnection: close\r\n\r\n"
+        .to_string();
+    let (base, _server) = serve_once(response).await;
+    let client = LmStudioClient::new(config(&base)).unwrap();
+    let error = client
+        .translate(&prompt::messages("system", &[], "Hello."), |_| {})
+        .await
+        .unwrap_err();
+    assert_eq!(error.id, id::LMSTUDIO_REQUEST);
+    assert!(error.detail.unwrap().contains("307"));
+}
+
+#[tokio::test]
+async fn an_endless_answer_is_capped_at_a_caption_line() {
+    let content = "a".repeat(MAX_ANSWER_BYTES * 3);
+    let body = format!(
+        "data: {{\"choices\":[{{\"delta\":{{\"content\":\"{content}\"}}}}]}}\n\ndata: [DONE]\n\n"
+    );
+    let (base, _server) = serve_once(http("200 OK", "text/event-stream", &body)).await;
+    let client = LmStudioClient::new(config(&base)).unwrap();
+    let answer = client
+        .translate(&prompt::messages("system", &[], "Hello."), |_| {})
+        .await
+        .unwrap();
+    assert_eq!(answer.len(), MAX_ANSWER_BYTES);
+}
+
+#[tokio::test]
+async fn a_giant_error_body_is_read_capped_and_truncated() {
+    let body = format!(r#"{{"error":{{"message":"{}"}}}}"#, "e".repeat(100_000));
+    let (base, _server) =
+        serve_once(http("500 Internal Server Error", "application/json", &body)).await;
+    let client = LmStudioClient::new(config(&base)).unwrap();
+    let error = client
+        .translate(&prompt::messages("system", &[], "Hello."), |_| {})
+        .await
+        .unwrap_err();
+    assert_eq!(error.id, id::LMSTUDIO_REQUEST);
+    // "HTTP 500 …: " plus at most 300 chars of server text.
+    assert!(error.detail.unwrap().chars().count() <= 340);
 }
 
 #[tokio::test]

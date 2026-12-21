@@ -10,7 +10,7 @@ import {
 	type CaptionLayout
 } from '#lib/captionLayout.js';
 import { createFillerFilter } from '#lib/cleanSpeech.js';
-import { createCaptionPresenter, holdSeconds, type CaptionPace } from '#lib/reading.js';
+import { createCaptionPresenter, HOLD_NEVER, holdSeconds, type CaptionPace } from '#lib/reading.js';
 import { captionBudget, clampOverlayWidth } from '#lib/appearance.js';
 import { TRACK_ORDER, trackLane, trackOf, trackOrigin } from '#lib/types.js';
 import type { Caption, Lane, Origin, StatusUpdate, Track } from '#lib/types.js';
@@ -46,7 +46,7 @@ export interface ReadingSettings {
 	hideFillers: boolean;
 	/** What Hide filler words removes; see `createFillerFilter`. */
 	fillerWords: readonly string[];
-	/** Seconds a finished Fit/Compact caption stays up. */
+	/** Seconds a finished Fit/Compact caption stays up; `HOLD_NEVER` keeps it until replaced. */
 	hold: number;
 	pace: CaptionPace;
 	/** Compact line measure, in `ch`. */
@@ -95,6 +95,9 @@ export function createOverlayCaptions(initial: ReadingSettings) {
 	function scheduleExpiry(c: Caption) {
 		const track = trackOf(c.origin, c.lane);
 		clearTimeout(timers[track]);
+		// Never expire: a finished caption stays until the next turn replaces it. A stalled
+		// interim still clears, so unfinished text never sits on the slides indefinitely.
+		if (c.final && hold === HOLD_NEVER) return;
 		timers[track] = setTimeout(
 			() => {
 				if (layout === 'stable') return;

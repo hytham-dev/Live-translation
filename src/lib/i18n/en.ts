@@ -45,6 +45,7 @@ export const en = {
 	},
 	usability: {
 		hold: 'Keep finished captions (seconds)',
+		holdNever: 'Keep finished captions until replaced',
 		holdHint:
 			'Fit window and Compact only. Stable reading keeps captions until they scroll out or the session stops.',
 		pace: 'Caption updates',

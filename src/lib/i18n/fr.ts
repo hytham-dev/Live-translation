@@ -50,6 +50,7 @@ export const fr: Messages = {
 	},
 	usability: {
 		hold: 'Durée des sous-titres terminés (secondes)',
+		holdNever: 'Conserver les sous-titres terminés jusqu’à leur remplacement',
 		holdHint:
 			'Adapter à la fenêtre et Compact uniquement. La lecture stable conserve les sous-titres jusqu’à leur défilement ou l’arrêt de la session.',
 		pace: 'Actualisation des sous-titres',

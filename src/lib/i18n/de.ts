@@ -49,6 +49,7 @@ export const de: Messages = {
 	},
 	usability: {
 		hold: 'Anzeigedauer fertiger Untertitel (Sekunden)',
+		holdNever: 'Fertige Untertitel bis zur Ablösung behalten',
 		holdHint:
 			'Nur für Fensterbreite und Kompakt. Stabiles Lesen behält Untertitel, bis sie herausrollen oder die Sitzung endet.',
 		pace: 'Aktualisierung der Untertitel',

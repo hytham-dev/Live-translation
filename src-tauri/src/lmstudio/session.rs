@@ -140,20 +140,34 @@ async fn run<E: Events>(
             .await;
         match answer {
             Ok(answer) => {
-                let text = prompt::clean(&answer);
-                // An empty answer is a model failure wearing a success: caption the
-                // source line rather than a blank.
-                let text = if text.is_empty() {
+                let cleaned = prompt::clean(&answer);
+                // An empty answer, or a dialogue loop echoing the source under
+                // turn labels, is a model failure wearing a success: caption the
+                // source line rather than a blank or the loop. Neither enters
+                // the context history — replaying a looped line as an assistant
+                // turn is what makes every following line loop too. Clean lines
+                // still ride along; the context earns its place in pronouns and
+                // names staying consistent across the cuts.
+                let degenerate = prompt::is_degenerate(&answer, &segment.text);
+                if degenerate {
+                    tracing::warn!(
+                        ?origin,
+                        "LM Studio answer was a dialogue loop; captioning the source line"
+                    );
+                }
+                let text = if cleaned.is_empty() || degenerate {
                     segment.text.clone()
                 } else {
-                    text
+                    cleaned
                 };
                 if outage.take().is_some() {
                     events.status(StatusUpdate::source(origin, SessionState::Running, None));
                 }
-                previous.push((segment.text.clone(), text.clone()));
-                if previous.len() > prompt::CONTEXT_LINES {
-                    previous.remove(0);
+                if !degenerate {
+                    previous.push((segment.text.clone(), text.clone()));
+                    if previous.len() > prompt::CONTEXT_LINES {
+                        previous.remove(0);
+                    }
                 }
                 events.caption(Caption {
                     turn_id: segment.turn,

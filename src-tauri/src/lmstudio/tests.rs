@@ -53,6 +53,79 @@ fn answers_are_cleaned_of_wrapping_quotes_only() {
 }
 
 #[test]
+fn dialogue_labels_are_scrubbed_and_the_transcript_cut() {
+    // The observed TranslateGemma loop: the line repeated under alternating
+    // labels. Scrubbing keeps the first sentence and cuts the rest.
+    assert_eq!(
+        prompt::clean(
+            "So I don't stop. Human: So I don't stop. AI: So I don't stop. \
+             Human: So I don't stop."
+        ),
+        "So I don't stop."
+    );
+    // A leading label still leaves the translation that follows it.
+    assert_eq!(
+        prompt::clean("AI: Me gusta mucho. Human: I really like that. AI: Me gusta mucho."),
+        "Me gusta mucho."
+    );
+    assert_eq!(prompt::clean("Assistant: Hola a todos."), "Hola a todos.");
+    assert_eq!(
+        prompt::clean("Hola a todos.\nUser: Hello everyone."),
+        "Hola a todos."
+    );
+    // A label glued inside a word is not a turn marker.
+    assert_eq!(
+        prompt::clean("El Human:Factor importa."),
+        "El Human:Factor importa."
+    );
+}
+
+#[test]
+fn exact_sentence_loops_collapse_to_one_run() {
+    assert_eq!(prompt::clean("Hola. Hola. Hola. Hola."), "Hola.");
+    assert_eq!(
+        prompt::clean("Me gusta. Mucho. Me gusta. Mucho. Me gusta."),
+        "Me gusta. Mucho."
+    );
+    // Two identical sentences can be speech, and varied text is left alone.
+    assert_eq!(prompt::clean("Sí. Sí."), "Sí. Sí.");
+    assert_eq!(
+        prompt::clean("Hola. ¿Qué tal? Muy bien."),
+        "Hola. ¿Qué tal? Muy bien."
+    );
+}
+
+#[test]
+fn looped_answers_are_degenerate_and_salvaged_ones_are_not() {
+    // Source echoed under labels, or repeated bare: the transcript continuing.
+    assert!(prompt::is_degenerate(
+        "So I don't stop. Human: So I don't stop. AI: So I don't stop.",
+        "So I don't stop."
+    ));
+    assert!(prompt::is_degenerate(
+        "So I don't stop. So I don't stop. So I don't stop.",
+        "So I don't stop."
+    ));
+    // Alternating translation and source is still the loop.
+    assert!(prompt::is_degenerate(
+        "Me gusta mucho. I really like that. Me gusta mucho. I really like that.",
+        "I really like that."
+    ));
+    assert!(prompt::is_degenerate("", "Hello."));
+    assert!(prompt::is_degenerate("Human: AI: Human:", "Hello."));
+    // A real translation before the labels is salvaged, not rejected.
+    assert!(!prompt::is_degenerate(
+        "AI: Me gusta mucho. Human: I really like that. AI: Me gusta mucho.",
+        "I really like that."
+    ));
+    // Ordinary answers, including the source repeated unchanged when it is
+    // already in the caption language, are not degenerate.
+    assert!(!prompt::is_degenerate("Hola a todos.", "Hello everyone."));
+    assert!(!prompt::is_degenerate("Hola a todos.", "Hola a todos."));
+    assert!(!prompt::is_degenerate("Hola. Hola. Hola.", "Hello."));
+}
+
+#[test]
 fn sse_pieces_reassemble_across_chunk_boundaries() {
     let mut parser = SseParser::default();
     let mut deltas = parser.feed("data: {\"choices\":[{\"delta\":{\"content\":\"Ho");
@@ -157,6 +230,16 @@ async fn a_line_translates_over_streamed_sse() {
         "{request}"
     );
     assert!(request.contains("\"stream\":true"), "{request}");
+    // Turn labels stop generation, inline as well as after a newline, and
+    // translation is deterministic.
+    assert!(
+        request.contains(
+            "\"stop\":[\"\\nHuman:\",\" Human:\",\"\\nAI:\",\" AI:\",\
+             \"\\nUser:\",\" User:\",\"\\nAssistant:\",\" Assistant:\"]"
+        ),
+        "{request}"
+    );
+    assert!(request.contains("\"temperature\":0.0"), "{request}");
     assert!(request.contains("Hello everyone."), "{request}");
     // No model was configured, so none is sent: LM Studio uses the loaded one.
     assert!(!request.contains("\"model\""), "{request}");

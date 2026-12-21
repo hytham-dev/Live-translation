@@ -18,8 +18,24 @@ use crate::types::{Origin, TargetLanguage};
 
 /// Where LM Studio's local server listens until the operator says otherwise.
 pub const DEFAULT_BASE_URL: &str = "http://127.0.0.1:1234/v1";
-/// Translation wants the same answer twice, not variety.
-pub const DEFAULT_TEMPERATURE: f32 = 0.2;
+/// Translation wants the same answer twice, not variety — and sampling is what
+/// lets a small model wander from translating into continuing the transcript.
+pub const DEFAULT_TEMPERATURE: f32 = 0.0;
+/// Turn labels end the answer. A model that starts writing the next turn
+/// (`Human: … AI: …`, inline after a space as often as after a newline) has
+/// stopped translating; stopping generation there keeps the first, real
+/// sentence and saves the tokens the loop would have burned. `prompt::clean`
+/// scrubs whatever a server that ignores `stop` still sends.
+const STOP_SEQUENCES: [&str; 8] = [
+    "\nHuman:",
+    " Human:",
+    "\nAI:",
+    " AI:",
+    "\nUser:",
+    " User:",
+    "\nAssistant:",
+    " Assistant:",
+];
 /// A caption line is a sentence fragment; this caps a model that starts explaining.
 pub const DEFAULT_MAX_TOKENS: u32 = 80;
 /// A caption that has not finished in this long is stale; the next line matters more.
@@ -96,6 +112,7 @@ struct ChatRequest<'a> {
     messages: &'a [Message],
     temperature: f32,
     max_tokens: u32,
+    stop: &'static [&'static str],
     stream: bool,
 }
 
@@ -335,6 +352,7 @@ impl LmStudioClient {
             messages,
             temperature: self.config.temperature,
             max_tokens: self.config.max_tokens,
+            stop: &STOP_SEQUENCES,
             stream: true,
         };
         let response = self

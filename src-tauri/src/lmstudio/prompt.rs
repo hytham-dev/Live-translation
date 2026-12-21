@@ -108,19 +108,133 @@ pub fn messages(system: &str, previous: &[(String, String)], line: &str) -> Vec<
     messages
 }
 
-/// Clean a model's answer into a caption: trim surrounding whitespace and one pair of
-/// wrapping quotes, which small models add despite the instruction. Anything else is
-/// left alone — second-guessing the translation is worse than showing it.
-pub fn clean(answer: &str) -> String {
-    let trimmed = answer.trim();
-    let unquoted = trimmed
-        .strip_prefix('"')
+/// Dialogue labels a model echoes when it slips from translating into continuing
+/// the chat transcript — observed live with TranslateGemma, whose template renders
+/// turns as `Human:` / `AI:` and which then repeats the line under alternating
+/// labels. A caption never legitimately starts a turn, so these are scrubbed.
+const LABELS: [&str; 5] = ["Human:", "AI:", "User:", "Assistant:", "System:"];
+
+/// Byte index of the first label standing as a turn marker: at the start, or after
+/// whitespace or sentence punctuation. A label glued inside a word is left alone.
+fn label_at(text: &str) -> Option<usize> {
+    LABELS
+        .iter()
+        .flat_map(|label| {
+            text.match_indices(label)
+                .map(move |(index, _)| (index, label.len()))
+        })
+        .filter(|&(index, len)| {
+            let before_ok = text[..index]
+                .chars()
+                .next_back()
+                .is_none_or(|before| before.is_whitespace() || ".!?…".contains(before));
+            let after_ok = text[index + len..]
+                .chars()
+                .next()
+                .is_none_or(char::is_whitespace);
+            before_ok && after_ok
+        })
+        .map(|(index, _)| index)
+        .min()
+}
+
+fn has_label(text: &str) -> bool {
+    label_at(text).is_some()
+}
+
+/// The answer with dialogue labels removed: leading labels stripped (a model that
+/// opens with `AI:` still translated what follows), and everything from the first
+/// embedded label cut — that is where translation stopped and transcript began.
+fn unquote(text: &str) -> &str {
+    text.strip_prefix('"')
         .and_then(|rest| rest.strip_suffix('"'))
         .or_else(|| {
-            trimmed
-                .strip_prefix('«')
+            text.strip_prefix('«')
                 .and_then(|rest| rest.strip_suffix('»'))
         })
-        .unwrap_or(trimmed);
-    unquoted.trim().to_string()
+        .unwrap_or(text)
+}
+
+fn scrub(answer: &str) -> String {
+    let mut text = unquote(answer.trim()).trim();
+    while let Some(label) = LABELS.iter().find(|label| text.starts_with(**label)) {
+        text = text[label.len()..].trim_start();
+    }
+    if let Some(index) = label_at(text) {
+        text = text[..index].trim_end();
+    }
+    unquote(text).trim().to_string()
+}
+
+/// Sentence pieces, terminators kept, blanks dropped.
+fn sentences(text: &str) -> Vec<&str> {
+    text.split_inclusive(['.', '!', '?', '…'])
+        .map(str::trim)
+        .filter(|piece| !piece.is_empty())
+        .collect()
+}
+
+/// The period of an exact sentence loop (`A. A. A.`, `A. B. A. B.`), if the text
+/// is one: at least three sentences repeating a shorter run. Two identical
+/// sentences can be speech; three is a model stuck.
+fn loop_period(pieces: &[&str]) -> Option<usize> {
+    if pieces.len() < 3 {
+        return None;
+    }
+    (1..pieces.len()).find(|&period| {
+        pieces.len() >= period * 2
+            && pieces
+                .iter()
+                .enumerate()
+                .all(|(index, piece)| *piece == pieces[index % period])
+    })
+}
+
+/// Collapse an exact sentence loop to one run of it.
+fn collapse(text: &str) -> String {
+    let pieces = sentences(text);
+    match loop_period(&pieces) {
+        Some(period) => pieces[..period].join(" "),
+        None => text.to_string(),
+    }
+}
+
+/// Clean a model's answer into a caption: dialogue labels scrubbed, an exact
+/// sentence loop collapsed, surrounding whitespace and one pair of wrapping
+/// quotes trimmed — small models add all of these despite the instruction.
+/// Anything else is left alone: second-guessing the translation is worse than
+/// showing it.
+pub fn clean(answer: &str) -> String {
+    collapse(&scrub(answer))
+}
+
+fn normalised(text: &str) -> String {
+    text.trim().trim_end_matches('.').to_lowercase()
+}
+
+/// Whether an answer is a dialogue loop rather than a translation, and so must
+/// not be captioned as one nor stored as context: nothing survives scrubbing, a
+/// label survives it, or what survives is just the source line echoed back under
+/// labels or repetition. The context history is what turns one looped line into
+/// every following line, so a degenerate answer never enters it; the caller
+/// captions the source line instead, as it does for a failed request. A clean
+/// first sentence before the labels (`AI: Me gusta mucho. Human: …`) is not
+/// degenerate — scrubbing salvages a real translation.
+pub fn is_degenerate(answer: &str, source: &str) -> bool {
+    let scrubbed = scrub(answer);
+    let cleaned = collapse(&scrubbed);
+    if cleaned.is_empty() || has_label(&cleaned) {
+        return true;
+    }
+    let pieces = sentences(&scrubbed);
+    let looped = has_label(answer) || loop_period(&pieces).is_some();
+    if !looped {
+        return false;
+    }
+    // Echoing the source back, whole or as one run of an alternating loop, is
+    // the transcript continuing, not a translation of it.
+    normalised(&cleaned) == normalised(source)
+        || pieces
+            .iter()
+            .any(|piece| normalised(piece) == normalised(source))
 }

@@ -156,6 +156,17 @@ jobs:
                 exit 0
               fi
               if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
+                # Fork exception: GitHub's macOS runners repeatedly cancel queued jobs in
+                # this fork without ever starting them (capacity, not code), which makes
+                # the whole CI run conclude "cancelled" despite every other job passing.
+                # Accept the latest completed run when at least one job succeeded and
+                # every non-success job is skipped or a cancelled macOS job; any failure
+                # or other cancellation still stops the release here.
+                latest=$(gh api "$runs" --jq '[.workflow_runs[] | select(.status == "completed")] | max_by(.created_at) | .id // empty')
+                if [ -n "$latest" ] && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$latest/jobs?per_page=100" --jq -e '([.jobs[] | select(.conclusion == "success")] | length > 0) and ([.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.conclusion != "cancelled" or (.name | test("macos"; "i") | not)))] | length == 0)' > /dev/null; then
+                  echo "CI passed on $sha apart from cancelled macOS job(s) that never got a runner; accepting the run."
+                  exit 0
+                fi
                 echo "::error::CI did not pass on $sha, the commit $TAG points to. Fix it and tag the fixed commit, or re-run CI there and then this workflow once it passes."
                 gh api "$runs" --jq '.workflow_runs[] | "  \(.event): \(.conclusion) \(.html_url)"' || true
                 exit 1

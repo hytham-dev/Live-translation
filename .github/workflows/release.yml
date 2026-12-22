@@ -163,7 +163,7 @@ jobs:
                 # every non-success job is skipped or a cancelled macOS job; any failure
                 # or other cancellation still stops the release here.
                 latest=$(gh api "$runs" --jq '[.workflow_runs[] | select(.status == "completed")] | max_by(.created_at) | .id // empty')
-                if [ -n "$latest" ] && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$latest/jobs?per_page=100" --jq -e '([.jobs[] | select(.conclusion == "success")] | length > 0) and ([.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.conclusion != "cancelled" or (.name | test("macos"; "i") | not)))] | length == 0)' > /dev/null; then
+                if [ -n "$latest" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$latest/jobs?per_page=100" --jq '([.jobs[] | select(.conclusion == "success")] | length > 0) and ([.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.conclusion != "cancelled" or (.name | test("macos"; "i") | not)))] | length == 0)')" = "true" ]; then
                   echo "CI passed on $sha apart from cancelled macOS job(s) that never got a runner; accepting the run."
                   exit 0
                 fi

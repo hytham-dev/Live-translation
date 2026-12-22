@@ -26,6 +26,9 @@ div.settings[role=tabpanel] "Lecture" … div.ui-stepper[role=group] "Durée des
 div.settings[role=tabpanel] "Lecture" … div.ui-stepper[role=group] "Durée des sous-titres terminés …" › button.ui-tool.sm "Durée des sous-titres terminés …":nth(1) { font-size: 13px; font-weight: 500; line-height: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; width: 32px; min-width: 0px; max-width: 100%; padding: 0px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
 div.settings[role=tabpanel] "Lecture" … div.ui-stepper[role=group] "Durée des sous-titres terminés …" › output { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; text-align: center; white-space: collapse nowrap; font-variant-numeric: tabular-nums; display: block; min-width: 28.8px }
 div.settings[role=tabpanel] "Lecture" … div.ui-stepper[role=group] "Durée des sous-titres terminés …" › button.ui-tool.sm "Durée des sous-titres terminés …":nth(2) { font-size: 13px; font-weight: 500; line-height: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; width: 32px; min-width: 0px; max-width: 100%; padding: 0px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) › input[type=checkbox] "Conserver les sous-titres termi…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) › span { display: block }
 div.settings[role=tabpanel] "Lecture" › div.reading › p:nth(1) { font-size: 13px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; margin: 0px }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-field:nth(2) { font-size: 12px; color: #c3c9d2; display: grid; gap: 8px; min-width: 0px }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-field:nth(2) › span { display: block }
@@ -33,11 +36,11 @@ div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-field:nth(2) 
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-field:nth(2) › span.ui-select › select "Actualisation des sous-titres" { white-space: preserve nowrap; display: block; width: 100%; min-width: 0px; padding: 8px 32px 8px 12px; border: 1px solid #262b33; border-radius: 4px; background-color: #111419 }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-field:nth(2) › span.ui-select › svg { color: #8b93a1; display: block; position: absolute; width: 12px; height: 12px; transform: translate(0px, -50%) }
 div.settings[role=tabpanel] "Lecture" › div.reading › p:nth(2) { font-size: 13px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; margin: 0px }
-div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
-div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) › input[type=checkbox] "Masquer les hésitations" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
-div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) › span { display: block }
-div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(1) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(2) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
-div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(2) › input[type=checkbox] "Afficher la parole originale so…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(2) › input[type=checkbox] "Masquer les hésitations" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(2) › span { display: block }
 div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(2) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(3) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(3) › input[type=checkbox] "Afficher la parole originale so…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(3) › span { display: block }
+div.settings[role=tabpanel] "Lecture" › div.reading › label.ui-pref:nth(3) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }

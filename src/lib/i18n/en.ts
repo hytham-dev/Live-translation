@@ -45,6 +45,7 @@ export const en = {
 	},
 	usability: {
 		hold: 'Keep finished captions (seconds)',
+		holdNever: 'Keep finished captions until replaced',
 		holdHint:
 			'Fit window and Compact only. Stable reading keeps captions until they scroll out or the session stops.',
 		pace: 'Caption updates',
@@ -98,6 +99,9 @@ export const en = {
 		shortcutMarker: 'Add a marker to the transcript while captioning',
 		shortcutFind: 'Find in the transcript, on the Transcript tab',
 		globalShortcuts: 'Use shortcuts while other apps are in front',
+		mediaKey: 'Headset play/pause starts and stops',
+		mediaKeyNote:
+			'Off by default. While on, this app takes the headset/media play-pause key (media apps will not get it) and a press stops the running session, or starts whichever mode is selected here — translation or captions only — when stopped.',
 		globalShortcutsNote:
 			'Off by default. While a session is running or paused, these two keys also work when slides or a meeting app are in front. The app learns of these two key combinations only, nothing else you type. Start and stop stay in this window.',
 		// `keys` is one combination, or a list already joined with “or”.
@@ -162,7 +166,8 @@ export const en = {
 		up: '↑',
 		down: '↓',
 		p: 'P',
-		f2: 'F2'
+		f2: 'F2',
+		mediaPlayPause: 'Play/Pause'
 	},
 
 	state: {
@@ -287,6 +292,7 @@ export const en = {
 	engine: {
 		whisper: 'Whisper',
 		'whisper-translate': 'Whisper',
+		lmstudio: 'LM Studio',
 		gemini: 'Gemini',
 		'gemini-transcribe': 'Gemini',
 		openai: 'OpenAI',
@@ -322,6 +328,7 @@ export const en = {
 		vendor: {
 			whisper: 'On this computer',
 			'whisper-translate': 'On this computer',
+			lmstudio: 'LM Studio',
 			gemini: 'Google Gemini',
 			'gemini-transcribe': 'Google Gemini',
 			openai: 'OpenAI',
@@ -336,11 +343,17 @@ export const en = {
 		model: {
 			whisper: 'Whisper or Cohere Transcribe',
 			'whisper-translate': 'Whisper · into English only',
+			lmstudio: 'Whisper + local model',
 			ondevice: 'Bundled sample · deterministic'
 		},
 		/** One line under DeepL in the engine picker: why an operator might choose it. */
 		deeplNote:
 			'Experimental, not yet tried in a live session. Known for its translation quality; provider based in the EU. Needs a paid DeepL API plan (Growth or higher).',
+		lmstudioNote:
+			'Transcribes on this computer with Whisper, then translates the text with a model in LM Studio. Start the LM Studio local server and load a translation model first; caption text goes only to the server address below.',
+		lmstudioBaseUrl: 'LM Studio server address',
+		lmstudioModel: 'Model',
+		lmstudioModelHint: 'Loaded model',
 		/** Under the spoken-language choice, for OpenAI's subtitles. */
 		openaiLanguageHint:
 			'Sent to OpenAI as a hint to the language spoken. Choose it when you know it; with automatic detection, OpenAI recognises the language itself.',
@@ -352,6 +365,8 @@ export const en = {
 				'Audio is processed on this computer. Pending audio uses a temporary file, deleted when processing ends. No API charges.',
 			'whisper-translate':
 				'Audio is processed on this computer. Pending audio uses a temporary file, deleted when processing ends. No API charges.',
+			lmstudio:
+				'Audio is transcribed on this computer. Caption text goes to the LM Studio server you configured — on this computer by default. No API charges.',
 			gemini:
 				'Gemini: input billed on wall clock, output only while it translates — pauses and slide changes lower this.',
 			'gemini-transcribe':
@@ -581,6 +596,10 @@ export const en = {
 		stored: 'Transcript history is saved locally until you delete it.',
 		heading: 'Transcript history',
 		enable: 'Automatically save sessions locally',
+		captionLog: 'Auto-save a plain-text captions log',
+		captionLogNote:
+			'On by default. Each session appends finished lines (source and translation) to a timestamped .txt file in your export folder, or Documents/LiveTranslation. No audio is saved.',
+		captionLogFailed: 'The captions log could not be written.',
 		privacy:
 			'Off by default. Saves finalized lines from now on. Turning this off keeps existing sessions; delete them here. No audio is saved.',
 		retry: 'Retry saving',
@@ -1216,6 +1235,7 @@ export const en = {
 		recoveryRead: 'The recovery copy from your last session could not be read',
 		recoveryDelete: 'The recovery copy could not be deleted',
 		historyStorage: 'The history folder could not be read or changed',
+		captionLogStorage: 'The captions log file could not be written',
 		/** The window's own, not the core's: a session renamed just after it was deleted. */
 		historySessionDeleted: 'This session was deleted, so it can no longer be renamed',
 		openLink: 'Windows could not open the page in your browser',
@@ -1236,6 +1256,12 @@ export const en = {
 			'DeepL Voice needs a paid DeepL API plan; free API keys, which end in :fx, cannot open a voice session',
 		providerStopped: 'The provider ended the session',
 		providerReconnecting: 'The connection dropped; reconnecting',
+		lmstudioUnreachable:
+			'LM Studio did not answer — check it is running with its local server started',
+		lmstudioModel:
+			'LM Studio does not have that model loaded — load it in LM Studio, or clear the model name to use the loaded one',
+		lmstudioTimeout: 'LM Studio took too long over a caption line',
+		lmstudioRequest: 'LM Studio refused the translation request',
 		zoomLink:
 			'This is not a Zoom caption link. In the meeting, choose Set up manual captioner and copy the API token again',
 		zoomRefused:

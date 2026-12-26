@@ -146,6 +146,11 @@ export const trayHideExplained = persistedFlag('window.trayHideExplained');
  *  (`src-tauri/src/hotkeys.rs`). */
 export const globalShortcuts = persistedFlag('shortcuts.global');
 
+/** *Headset play/pause starts and stops*: off by default. While on, the core holds the
+ *  media play-pause key (so media apps do not get it) and a press toggles the session with
+ *  the configured setup, translation or captions-only (`src-tauri/src/hotkeys.rs`). */
+export const mediaKeyToggle = persistedFlag('shortcuts.mediaKey');
+
 // ---- Languages ------------------------------------------------------------------
 
 /** Operator preference, deliberately outside StartOptions and IPC. */

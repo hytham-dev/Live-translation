@@ -104,10 +104,10 @@ div.settings[role=tabpanel] "App" › section.keys › dl › dt:nth(7) { font-w
 div.settings[role=tabpanel] "App" › section.keys › dl › dt:nth(7) › kbd.ui-kbd { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; font-weight: 500; line-height: 1; padding: 4px 8px; border: 1px solid #cdd2da; border-radius: 4px; background-color: #e8ebef }
 div.settings[role=tabpanel] "App" › section.keys › dl › dd:nth(7) { line-height: 1.5; color: #555e6c; margin: 4px 0px 12px }
 div.settings[role=tabpanel] "App" › section.global { font-size: 12px; color: #394150; display: flex; flex-direction: column; flex: 0 0 auto; gap: 8px; margin: 0px 0px 16px }
-div.settings[role=tabpanel] "App" › section.global › label.ui-pref { line-height: 1.5; text-wrap-style: pretty; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
-div.settings[role=tabpanel] "App" › section.global › label.ui-pref › input[type=checkbox] "Use shortcuts while other apps …" { color: #000000; display: block; margin: 3.2px 3px 3px 4px }
-div.settings[role=tabpanel] "App" › section.global › label.ui-pref › span { display: block }
-div.settings[role=tabpanel] "App" › section.global › label.ui-pref › span › small { color: #555e6c; display: block; margin: 4px 0px 0px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(1) { line-height: 1.5; text-wrap-style: pretty; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(1) › input[type=checkbox] "Use shortcuts while other apps …" { color: #000000; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(1) › span { display: block }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(1) › span › small { color: #555e6c; display: block; margin: 4px 0px 0px }
 div.settings[role=tabpanel] "App" › section.global › dl { display: grid; align-items: baseline; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 12px; margin: 0px }
 div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(1) { font-weight: 600; line-height: 1.5 }
 div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(1) › kbd.ui-kbd { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; font-weight: 500; line-height: 1; padding: 4px 8px; border: 1px solid #cdd2da; border-radius: 4px; background-color: #e8ebef }
@@ -115,6 +115,10 @@ div.settings[role=tabpanel] "App" › section.global › dl › dd:nth(1) { line
 div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(2) { font-weight: 600; line-height: 1.5 }
 div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(2) › kbd.ui-kbd { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; font-weight: 500; line-height: 1; padding: 4px 8px; border: 1px solid #cdd2da; border-radius: 4px; background-color: #e8ebef }
 div.settings[role=tabpanel] "App" › section.global › dl › dd:nth(2) { line-height: 1.5; color: #555e6c; margin: 0px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) { line-height: 1.5; text-wrap-style: pretty; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › input[type=checkbox] "Headset play/pause starts and s…" { color: #000000; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › span { display: block }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › span › small { color: #555e6c; display: block; margin: 4px 0px 0px }
 div.settings[role=tabpanel] "App" › section.global › p.refused[role=status] { line-height: 1.5; text-wrap-style: pretty; color: #8a4a00; margin: 0px }
 div.settings[role=tabpanel] "App" › div.divider:nth(5) { flex: 0 0 auto; height: 1px; background-color: #e1e4e9 }
 div.settings[role=tabpanel] "App" › div.rail-section:nth(6) { display: flex; flex-direction: column; flex: 0 0 auto; gap: 8px }

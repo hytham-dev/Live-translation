@@ -18,7 +18,7 @@
 	// Each mode is served by its own backends; this step lists the ones for the current mode.
 	const modeProviders = $derived<Provider[]>(
 		$options.mode === 'translate'
-			? ['gemini', 'openai', 'deepl', 'qwen', 'whisper-translate']
+			? ['gemini', 'openai', 'deepl', 'qwen', 'lmstudio', 'whisper-translate']
 			: ['whisper', 'mistral', 'gemini-transcribe', 'openai-transcribe', 'ondevice']
 	);
 </script>
@@ -63,6 +63,33 @@
 			</button>
 		{/each}
 	</div>
+	{#if $options.provider === 'lmstudio'}
+		<div class="lmstudio-settings">
+			<label>
+				<span>{$t.provider.lmstudioBaseUrl}</span>
+				<input
+					type="url"
+					disabled={locked}
+					placeholder="http://127.0.0.1:1234/v1"
+					value={$options.lmstudioBaseUrl ?? ''}
+					oninput={(event) =>
+						options.update((o) => ({ ...o, lmstudioBaseUrl: event.currentTarget.value }))}
+				/>
+			</label>
+			<label>
+				<span>{$t.provider.lmstudioModel}</span>
+				<input
+					type="text"
+					disabled={locked}
+					placeholder={$t.provider.lmstudioModelHint}
+					value={$options.lmstudioModel ?? ''}
+					oninput={(event) =>
+						options.update((o) => ({ ...o, lmstudioModel: event.currentTarget.value }))}
+				/>
+			</label>
+			<p class="hint">{$t.provider.lmstudioNote}</p>
+		</div>
+	{/if}
 	{#if isLocalWhisper($options.provider)}<WhisperModels {locked} {browserMode} />{/if}
 </section>
 
@@ -127,5 +154,32 @@
 	/* The unit stays grey when the selected engine turns its rate mint. */
 	.engine-rate .unit {
 		color: var(--text-muted);
+	}
+	.lmstudio-settings {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+	}
+	.lmstudio-settings label {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		font-size: var(--type-caption);
+		color: var(--text-secondary);
+	}
+	.lmstudio-settings input {
+		font-family: var(--font-mono);
+		font-size: var(--type-small);
+		color: var(--text-body);
+		background: var(--surface-2, transparent);
+		border: 1px solid var(--border, currentColor);
+		border-radius: var(--radius-control);
+		padding: var(--space-1) var(--space-2);
+	}
+	.lmstudio-settings .hint {
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+		margin: 0;
 	}
 </style>

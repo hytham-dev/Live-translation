@@ -50,6 +50,7 @@ export const fr: Messages = {
 	},
 	usability: {
 		hold: 'Durée des sous-titres terminés (secondes)',
+		holdNever: 'Conserver les sous-titres terminés jusqu’à leur remplacement',
 		holdHint:
 			'Adapter à la fenêtre et Compact uniquement. La lecture stable conserve les sous-titres jusqu’à leur défilement ou l’arrêt de la session.',
 		pace: 'Actualisation des sous-titres',
@@ -105,6 +106,9 @@ export const fr: Messages = {
 		shortcutMarker: 'Ajouter un repère à la transcription pendant le sous-titrage',
 		shortcutFind: 'Rechercher dans la transcription, dans l’onglet Transcription',
 		globalShortcuts: 'Utiliser les raccourcis lorsque d’autres applications sont au premier plan',
+		mediaKey: 'Lecture/pause du casque pour démarrer et arrêter',
+		mediaKeyNote:
+			'Désactivé par défaut. Activé, cette application prend la touche lecture/pause du casque (les applications multimédias ne la recevront pas) : une pression arrête la session en cours, ou démarre le mode sélectionné ici — traduction ou sous-titres seuls — si rien ne tourne.',
 		globalShortcutsNote:
 			'Désactivé par défaut. Pendant une session, même en pause, ces deux raccourcis fonctionnent aussi lorsque des diapositives ou une application de réunion sont au premier plan. L’application ne reçoit que ces deux combinaisons de touches, rien d’autre de ce que vous tapez. Démarrer et arrêter restent dans cette fenêtre.',
 		globalRefused: (keys: string, count: number) =>
@@ -164,7 +168,8 @@ export const fr: Messages = {
 		up: '↑',
 		down: '↓',
 		p: 'P',
-		f2: 'F2'
+		f2: 'F2',
+		mediaPlayPause: 'Lecture/Pause'
 	},
 
 	state: {
@@ -270,6 +275,7 @@ export const fr: Messages = {
 	engine: {
 		whisper: 'Whisper',
 		'whisper-translate': 'Whisper',
+		lmstudio: 'LM Studio',
 		gemini: 'Gemini',
 		'gemini-transcribe': 'Gemini',
 		openai: 'OpenAI',
@@ -305,6 +311,7 @@ export const fr: Messages = {
 		vendor: {
 			whisper: 'Sur cet ordinateur',
 			'whisper-translate': 'Sur cet ordinateur',
+			lmstudio: 'LM Studio',
 			gemini: 'Google Gemini',
 			'gemini-transcribe': 'Google Gemini',
 			openai: 'OpenAI',
@@ -319,11 +326,17 @@ export const fr: Messages = {
 		model: {
 			whisper: 'Whisper ou Cohere Transcribe',
 			'whisper-translate': 'Whisper · vers l’anglais uniquement',
+			lmstudio: 'Whisper + modèle local',
 			ondevice: 'Échantillon fourni · déterministe'
 		},
 		/** One line under DeepL in the engine picker: why an operator might choose it. */
 		deeplNote:
 			'Expérimental, pas encore essayé en séance réelle. Réputé pour la qualité de ses traductions ; fournisseur établi dans l’UE. Nécessite un forfait API DeepL payant (Growth ou supérieur).',
+		lmstudioNote:
+			'Transcrit sur cet ordinateur avec Whisper, puis traduit le texte avec un modèle dans LM Studio. Démarrez d’abord le serveur local de LM Studio et chargez un modèle de traduction ; le texte des sous-titres ne va qu’à l’adresse du serveur ci-dessous.',
+		lmstudioBaseUrl: 'Adresse du serveur LM Studio',
+		lmstudioModel: 'Modèle',
+		lmstudioModelHint: 'Modèle chargé',
 		/** Under the spoken-language choice, for OpenAI's subtitles. */
 		openaiLanguageHint:
 			'Transmise à OpenAI pour indiquer la langue parlée. Choisissez-la si vous la connaissez ; en détection automatique, OpenAI reconnaît la langue lui-même.',
@@ -335,6 +348,8 @@ export const fr: Messages = {
 				'Le son est traité sur cet ordinateur. Le son en attente est conservé dans un fichier temporaire, supprimé à la fin du traitement. Aucun frais d’API.',
 			'whisper-translate':
 				'Le son est traité sur cet ordinateur. Le son en attente est conservé dans un fichier temporaire, supprimé à la fin du traitement. Aucun frais d’API.',
+			lmstudio:
+				'Le son est transcrit sur cet ordinateur. Le texte des sous-titres va au serveur LM Studio que vous avez configuré — sur cet ordinateur par défaut. Aucun frais d’API.',
 			gemini:
 				'Gemini : l’entrée est facturée au temps réel, la sortie uniquement pendant la traduction — les pauses et les changements de diapositive font baisser ce montant.',
 			'gemini-transcribe':
@@ -558,6 +573,10 @@ export const fr: Messages = {
 		stored: 'L’historique des transcriptions reste enregistré localement jusqu’à sa suppression.',
 		heading: 'Historique des transcriptions',
 		enable: 'Enregistrer automatiquement les sessions en local',
+		captionLog: 'Enregistrer automatiquement un journal de sous-titres en texte brut',
+		captionLogNote:
+			'Activé par défaut. Chaque session ajoute les lignes finalisées (source et traduction) à un fichier .txt horodaté dans votre dossier d’export, ou Documents/LiveTranslation. Aucun audio n’est enregistré.',
+		captionLogFailed: 'Le journal de sous-titres n’a pu être écrit.',
 		privacy:
 			'Désactivé par défaut. Enregistre les lignes finalisées à partir de maintenant. La désactivation conserve les sessions existantes ; supprimez-les ici. Aucun audio n’est enregistré.',
 		retry: 'Réessayer l’enregistrement',
@@ -1179,6 +1198,7 @@ export const fr: Messages = {
 		recoveryRead: 'La copie de récupération de votre dernière session n’a pas pu être lue',
 		recoveryDelete: 'La copie de récupération n’a pas pu être supprimée',
 		historyStorage: 'Le dossier de l’historique n’a pu être ni lu ni modifié',
+		captionLogStorage: 'Le fichier journal de sous-titres n’a pu être écrit',
 		historySessionDeleted: 'Cette session a été supprimée et ne peut plus être renommée',
 		openLink: 'Windows n’a pas pu ouvrir la page dans votre navigateur',
 		taskFailed: 'Une tâche en arrière-plan s’est arrêtée de façon inattendue',
@@ -1199,6 +1219,12 @@ export const fr: Messages = {
 			'DeepL Voice nécessite un forfait API DeepL payant ; les clés API gratuites, qui se terminent par :fx, ne peuvent pas ouvrir de session vocale',
 		providerStopped: 'Le fournisseur a mis fin à la session',
 		providerReconnecting: 'La connexion a été perdue ; reconnexion en cours',
+		lmstudioUnreachable:
+			'LM Studio n’a pas répondu — vérifiez qu’il fonctionne avec son serveur local démarré',
+		lmstudioModel:
+			'LM Studio n’a pas ce modèle chargé : chargez-le dans LM Studio, ou effacez le nom du modèle pour utiliser celui qui est chargé',
+		lmstudioTimeout: 'LM Studio a pris trop de temps pour une ligne de sous-titre',
+		lmstudioRequest: 'LM Studio a refusé la demande de traduction',
 		zoomLink:
 			'Ce n’est pas un lien de sous-titrage Zoom. Pendant la réunion, choisissez Configurer le sous-titreur manuel et copiez de nouveau le jeton d’API',
 		zoomRefused:

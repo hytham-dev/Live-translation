@@ -148,7 +148,14 @@ describe('shared enums', () => {
 	// plugin's syntax, is the printed keys in the same order.
 	it('the system-wide keys Settings prints are the ones the core registers', () => {
 		const source = rust('hotkeys.rs');
-		const PLUGIN = { control: 'Control', alt: 'Alt', shift: 'Shift', p: 'KeyP', o: 'KeyO' };
+		const PLUGIN = {
+			control: 'Control',
+			alt: 'Alt',
+			shift: 'Shift',
+			p: 'KeyP',
+			o: 'KeyO',
+			mediaPlayPause: 'MediaPlayPause'
+		};
 		for (const shortcut of GLOBAL_SHORTCUTS) {
 			const variant = shortcut.replace(/(^|-)([a-z])/g, (_, _dash, c: string) => c.toUpperCase());
 			const accelerator = new RegExp(`Self::${variant} => "([^"]+)"`).exec(source)?.[1];
@@ -227,12 +234,19 @@ describe('names and terms', () => {
 					.split(/\s*\|\s*/)
 					.map((name) => name.trim().replace('Provider::', ''))
 			);
-		expect(arm('SHORT_LIST_TERMS')).toEqual(['Gemini', 'Mistral', 'OpenAiTranscribe', 'Qwen']);
+		expect(arm('SHORT_LIST_TERMS')).toEqual([
+			'Gemini',
+			'LmStudio',
+			'Mistral',
+			'OpenAiTranscribe',
+			'Qwen'
+		]);
 		expect(arm('MAX_TERMS')).toEqual(['GeminiTranscribe']);
 		expect(glossaryEngineLimit('gemini')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('mistral')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('openai-transcribe')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('qwen')).toBe(SHORT_LIST_TERMS);
+		expect(glossaryEngineLimit('lmstudio')).toBe(SHORT_LIST_TERMS);
 		expect(glossaryEngineLimit('gemini-transcribe')).toBe(MAX_GLOSSARY_TERMS);
 	});
 });

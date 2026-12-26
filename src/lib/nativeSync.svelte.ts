@@ -9,6 +9,7 @@ import { recovery, spoolFailure, startRecoverySpool } from './recovery';
 import {
 	closeToTray,
 	globalShortcuts,
+	mediaKeyToggle,
 	isRunning,
 	markers,
 	options,
@@ -42,6 +43,7 @@ export function syncNative({
 	const dirty = fromStore(transcriptDirty);
 	const trayOnClose = fromStore(closeToTray);
 	const systemWideKeys = fromStore(globalShortcuts);
+	const mediaKey = fromStore(mediaKeyToggle);
 	const state = fromStore(sessionState);
 	const spooling = fromStore(recoveryEnabled);
 	const messages = fromStore(t);
@@ -67,10 +69,11 @@ export function syncNative({
 	$effect(() => {
 		const enabled = systemWideKeys.current;
 		const active = running.current;
+		const media = mediaKey.current;
 		void api
-			.setGlobalShortcuts(enabled, active)
+			.setGlobalShortcuts(enabled, active, media)
 			.then((status) => {
-				if (active || !enabled) globalShortcutStatus.set(status);
+				if (active || !enabled || media) globalShortcutStatus.set(status);
 			})
 			.catch(() => {});
 	});

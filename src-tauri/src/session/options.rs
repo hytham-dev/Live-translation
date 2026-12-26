@@ -63,7 +63,7 @@ pub(super) fn validate_start(options: &StartOptions) -> Result<()> {
         // Whisper's translate task writes English only.
         anyhow::ensure!(
             !options.provider.is_local_whisper(),
-            "Whisper translates into English only; it has no second caption language"
+            "The local pipeline writes one caption language; it has no second caption language"
         );
         anyhow::ensure!(
             second != options.target_language,
@@ -299,13 +299,18 @@ mod tests {
     }
 
     #[test]
-    fn whisper_translation_has_no_second_caption_language() {
+    fn local_translation_has_no_second_caption_language() {
         for second in [TargetLanguage::Fr, TargetLanguage::De, TargetLanguage::En] {
             let mut options = local("whisper-translate", "translate", "en");
             options.second_target_language = Some(second);
             let error = validate_start(&options).unwrap_err().to_string();
-            assert!(error.contains("English only"), "{error}");
+            assert!(error.contains("no second caption language"), "{error}");
         }
+        // LM Studio translation rides the same one-lane local pipeline.
+        let mut options = local("lmstudio", "translate", "es");
+        options.second_target_language = Some(TargetLanguage::Fr);
+        let error = validate_start(&options).unwrap_err().to_string();
+        assert!(error.contains("no second caption language"), "{error}");
     }
 
     #[test]

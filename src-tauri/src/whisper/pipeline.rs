@@ -75,6 +75,11 @@ impl LocalEvents for AppHandle {
 
 pub struct LocalSession {
     pub app: AppHandle,
+    /// The engine this source runs: a Whisper task, or LM Studio translation.
+    pub engine: Provider,
+    /// Where reconciled lines go for translation instead of straight to captions:
+    /// the LM Studio engine only.
+    pub translator: Option<crate::lmstudio::Translator>,
     pub model: Arc<LoadedModel>,
     pub language: Option<String>,
     /// Write English, whatever is spoken, rather than what was said in its own language.
@@ -99,6 +104,8 @@ pub struct LocalSession {
 pub async fn run(config: LocalSession) {
     let LocalSession {
         app,
+        engine,
+        translator,
         model,
         language,
         translate,
@@ -116,11 +123,8 @@ pub async fn run(config: LocalSession) {
     let _ = app.emit(events::WHISPER_ENGINE, model.engine());
     let engine_app = app.clone();
     let pipeline = Pipeline {
-        engine: if translate {
-            Provider::WhisperTranslate
-        } else {
-            Provider::Whisper
-        },
+        engine,
+        translator,
         events: app,
         origin,
         input,
@@ -171,6 +175,7 @@ impl std::error::Error for CaptureFailed {}
 /// A local source without its model: everything `drive` needs besides the inference itself.
 pub(super) struct Pipeline<E> {
     pub(super) engine: Provider,
+    pub(super) translator: Option<crate::lmstudio::Translator>,
     pub(super) events: E,
     pub(super) origin: Origin,
     pub(super) input: Receiver<TimedChunk>,
@@ -199,6 +204,7 @@ pub(super) async fn drive<E: LocalEvents>(
 ) {
     let Pipeline {
         engine,
+        translator,
         events: app,
         origin,
         mut input,
@@ -288,6 +294,18 @@ pub(super) async fn drive<E: LocalEvents>(
             &worker_spool,
             &worker_abort,
             &mut |text, start, end, turn| {
+                // LM Studio translation: the line goes to the translation task,
+                // which emits the caption in the target language with the source
+                // text beside it. Inference never waits for the model.
+                if let Some(translator) = &translator {
+                    translator.submit(crate::lmstudio::Segment {
+                        text: text.to_string(),
+                        start_ms: start,
+                        end_ms: end,
+                        turn,
+                    });
+                    return;
+                }
                 worker_app.caption(Caption {
                     turn_id: turn,
                     text,

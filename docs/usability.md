@@ -223,8 +223,17 @@ system-wide keys:
 | Ctrl+Alt+Shift+P | ⌃⌥⇧P | Pause / resume captions |
 | Ctrl+Alt+Shift+O | ⌃⌥⇧O | Show / hide the overlay |
 
-- **No Start or Stop key.** A stray press must not start a billable session or end a meeting's
-  transcript.
+- **No Start or Stop key among these combinations.** A stray press must not start a billable
+  session or end a meeting's transcript. The one exception is its own opt-in below.
+- **Headset play/pause (off by default).** *Headset play/pause starts and stops* takes the
+  media play-pause key while the switch is on — media apps will not get it — and a press stops
+  the running session, or starts whichever mode is selected in the window (translation or
+  captions only) when stopped, through the same start path as the Start button, consent and
+  readiness checks included. The headset's voice-assistant button rides the same switch on
+  Windows, best effort: most Bluetooth headsets send it as HFP `AT+BVRA`, which Windows'
+  hands-free stack consumes with no way for apps to see it; headsets or dongles that report
+  the HID Voice Command usage instead are heard and toggle the same way. When neither
+  arrives, play/pause is the control.
 - **Held only while a session is running or paused.** An idle app holds no system-wide key,
   so another application can have the combination; the keys are released on Stop, when the
   switch goes off and when the app quits.

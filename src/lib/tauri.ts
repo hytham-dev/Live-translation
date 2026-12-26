@@ -85,6 +85,8 @@ export const api = {
 	writeHistory: (id: string, contents: string) => invoke<void>('write_history', { id, contents }),
 	pauseSession: (paused: boolean) => invoke<void>('pause_session', { paused }),
 	appendHistory: (id: string, contents: string) => invoke<void>('append_history', { id, contents }),
+	appendCaptionLog: (filename: string, contents: string) =>
+		invoke<void>('append_caption_log', { filename, contents }),
 	/** The saved sessions, with contents only for those not in `known` at the same length.
 	 *  See `createHistoryCache`. */
 	listHistory: (known: [id: string, length: number][]) =>
@@ -180,8 +182,12 @@ export const api = {
 
 	/** Hold the system-wide Pause and Show/hide overlay keys while both are true, release them
 	 *  otherwise. Answers which keys are held and which the system refused. */
-	setGlobalShortcuts: (enabled: boolean, sessionActive: boolean) =>
-		invoke<GlobalShortcutStatus>('set_global_shortcuts', { enabled, sessionActive }),
+	setGlobalShortcuts: (enabled: boolean, sessionActive: boolean, mediaKeyEnabled: boolean) =>
+		invoke<GlobalShortcutStatus>('set_global_shortcuts', {
+			enabled,
+			sessionActive,
+			mediaKeyEnabled
+		}),
 
 	/** Put the window away without ending anything — session, overlay and transcript all
 	 *  carry on, and the tray is how they come back. */

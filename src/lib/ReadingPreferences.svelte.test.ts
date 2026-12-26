@@ -47,6 +47,20 @@ it('names the width buttons in words and stops them at the shared bounds', async
 	french.unmount();
 });
 
+it('offers keeping finished captions until replaced, and restores the timed hold', async () => {
+	overlayHoldSeconds.set(8);
+	const view = preferences();
+	const keep = view.getByRole('checkbox', { name: 'Keep finished captions until replaced' });
+	await fireEvent.click(keep);
+	expect(get(overlayHoldSeconds)).toBe(0);
+	const buttons = view.container.querySelectorAll<HTMLButtonElement>('.ui-stepper button');
+	expect(buttons[0]).toBeDisabled();
+	expect(buttons[1]).toBeDisabled();
+	await fireEvent.click(keep);
+	expect(get(overlayHoldSeconds)).toBe(8);
+	view.unmount();
+});
+
 it('stops the reading pause at the bounds its clamp keeps', async () => {
 	overlayHoldSeconds.set(HOLD_SECONDS_MAX);
 	const view = preferences();

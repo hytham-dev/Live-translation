@@ -42,7 +42,7 @@ ${['gemini', 'openai', 'deepl', 'qwen', 'ondevice', 'whisper-translate']
 				.join('\n                    | ')}\n            ),`
 	)
 	.join('\n')}
-            Provider::Mistral | Provider::GeminiTranscribe | Provider::OpenAiTranscribe | Provider::Whisper => true,
+            Provider::Mistral | Provider::GeminiTranscribe | Provider::OpenAiTranscribe | Provider::Whisper | Provider::LmStudio => true,
         }
     }
 }

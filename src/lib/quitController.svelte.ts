@@ -11,6 +11,9 @@ interface QuitActions {
 	toggleOverlayVisible: () => Promise<void>;
 	/** Pause or resume, as the window's own shortcut does: only while a session runs. */
 	togglePause: () => Promise<void>;
+	/** The headset/media play-pause key: stop when running, start (configured setup,
+	 *  translation or captions-only) when idle. */
+	toggleSession: () => Promise<void>;
 	/** Settings… (⌘,) in the macOS application menu: opens the settings dialog. */
 	openSettings: () => void;
 }
@@ -149,6 +152,9 @@ class QuitController {
 			// The system-wide Pause key (the tray menu has no entry for it).
 			case 'toggle-pause':
 				await this.#actions.togglePause();
+				return;
+			case 'toggle-session':
+				await this.#actions.toggleSession();
 				return;
 			case 'stop-session':
 				await this.#actions.stop();

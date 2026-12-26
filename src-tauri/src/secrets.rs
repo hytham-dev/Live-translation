@@ -43,7 +43,10 @@ fn credential(provider: Provider) -> Option<Credential> {
         Provider::Mistral => ("mistral-api-key", "MISTRAL_API_KEY", "Mistral"),
         Provider::DeepL => ("deepl-api-key", "DEEPL_API_KEY", "DeepL"),
         Provider::Qwen => ("qwen-api-key", "DASHSCOPE_API_KEY", "Qwen"),
-        Provider::OnDevice | Provider::Whisper | Provider::WhisperTranslate => return None,
+        Provider::OnDevice
+        | Provider::Whisper
+        | Provider::WhisperTranslate
+        | Provider::LmStudio => return None,
     };
     Some(Credential {
         account,
@@ -476,6 +479,7 @@ mod tests {
             Provider::OnDevice,
             Provider::Whisper,
             Provider::WhisperTranslate,
+            Provider::LmStudio,
         ] {
             assert!(has_api_key(provider), "{provider:?}");
             assert!(set_api_key(provider, "anything").is_err(), "{provider:?}");
@@ -499,6 +503,7 @@ mod tests {
             Provider::OnDevice,
             Provider::Whisper,
             Provider::WhisperTranslate,
+            Provider::LmStudio,
         ] {
             // A new variant fails to compile here until it is listed above.
             match provider {
@@ -511,7 +516,8 @@ mod tests {
                 | Provider::Qwen
                 | Provider::OnDevice
                 | Provider::Whisper
-                | Provider::WhisperTranslate => {}
+                | Provider::WhisperTranslate
+                | Provider::LmStudio => {}
             }
             match credential(provider) {
                 Some(Credential {

@@ -26,6 +26,9 @@ div.settings[role=tabpanel] "Lesen" … div.ui-stepper[role=group] "Anzeigedauer
 div.settings[role=tabpanel] "Lesen" … div.ui-stepper[role=group] "Anzeigedauer fertiger Untertite…" › button.ui-tool.sm "Anzeigedauer fertiger Untertite…":nth(1) { font-size: 13px; font-weight: 500; line-height: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; width: 32px; min-width: 0px; max-width: 100%; padding: 0px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
 div.settings[role=tabpanel] "Lesen" … div.ui-stepper[role=group] "Anzeigedauer fertiger Untertite…" › output { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; text-align: center; white-space: collapse nowrap; font-variant-numeric: tabular-nums; display: block; min-width: 28.8px }
 div.settings[role=tabpanel] "Lesen" … div.ui-stepper[role=group] "Anzeigedauer fertiger Untertite…" › button.ui-tool.sm "Anzeigedauer fertiger Untertite…":nth(2) { font-size: 13px; font-weight: 500; line-height: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; width: 32px; min-width: 0px; max-width: 100%; padding: 0px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) › input[type=checkbox] "Fertige Untertitel bis zur Ablö…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) › span { display: block }
 div.settings[role=tabpanel] "Lesen" › div.reading › p:nth(1) { font-size: 13px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; margin: 0px }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-field:nth(2) { font-size: 12px; color: #c3c9d2; display: grid; gap: 8px; min-width: 0px }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-field:nth(2) › span { display: block }
@@ -33,11 +36,11 @@ div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-field:nth(2) �
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-field:nth(2) › span.ui-select › select "Aktualisierung der Untertitel" { white-space: preserve nowrap; display: block; width: 100%; min-width: 0px; padding: 8px 32px 8px 12px; border: 1px solid #262b33; border-radius: 4px; background-color: #111419 }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-field:nth(2) › span.ui-select › svg { color: #8b93a1; display: block; position: absolute; width: 12px; height: 12px; transform: translate(0px, -50%) }
 div.settings[role=tabpanel] "Lesen" › div.reading › p:nth(2) { font-size: 13px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; margin: 0px }
-div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
-div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) › input[type=checkbox] "Fülllaute ausblenden" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
-div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) › span { display: block }
-div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(1) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(2) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
-div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(2) › input[type=checkbox] "Originalwortlaut unter der Über…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(2) › input[type=checkbox] "Fülllaute ausblenden" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(2) › span { display: block }
 div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(2) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(3) { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(3) › input[type=checkbox] "Originalwortlaut unter der Über…" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(3) › span { display: block }
+div.settings[role=tabpanel] "Lesen" › div.reading › label.ui-pref:nth(3) › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }

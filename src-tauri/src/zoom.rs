@@ -338,7 +338,8 @@ fn interims_only_grow(provider: Provider) -> bool {
         | Provider::OpenAi
         | Provider::OpenAiTranscribe
         | Provider::Mistral
-        | Provider::Qwen => true,
+        | Provider::Qwen
+        | Provider::LmStudio => true,
         // Transcribe Live replaces its hypothesis; the demonstration rewrites its partial
         // line; Whisper sends finals only.
         // DeepL's tentative text is replaced by each update, so even the start of a turn that

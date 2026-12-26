@@ -106,6 +106,9 @@ export const fr: Messages = {
 		shortcutMarker: 'Ajouter un repère à la transcription pendant le sous-titrage',
 		shortcutFind: 'Rechercher dans la transcription, dans l’onglet Transcription',
 		globalShortcuts: 'Utiliser les raccourcis lorsque d’autres applications sont au premier plan',
+		mediaKey: 'Lecture/pause du casque pour démarrer et arrêter',
+		mediaKeyNote:
+			'Désactivé par défaut. Activé, cette application prend la touche lecture/pause du casque (les applications multimédias ne la recevront pas) : une pression arrête la session en cours, ou démarre le mode sélectionné ici — traduction ou sous-titres seuls — si rien ne tourne.',
 		globalShortcutsNote:
 			'Désactivé par défaut. Pendant une session, même en pause, ces deux raccourcis fonctionnent aussi lorsque des diapositives ou une application de réunion sont au premier plan. L’application ne reçoit que ces deux combinaisons de touches, rien d’autre de ce que vous tapez. Démarrer et arrêter restent dans cette fenêtre.',
 		globalRefused: (keys: string, count: number) =>
@@ -165,7 +168,8 @@ export const fr: Messages = {
 		up: '↑',
 		down: '↓',
 		p: 'P',
-		f2: 'F2'
+		f2: 'F2',
+		mediaPlayPause: 'Lecture/Pause'
 	},
 
 	state: {
@@ -569,6 +573,10 @@ export const fr: Messages = {
 		stored: 'L’historique des transcriptions reste enregistré localement jusqu’à sa suppression.',
 		heading: 'Historique des transcriptions',
 		enable: 'Enregistrer automatiquement les sessions en local',
+		captionLog: 'Enregistrer automatiquement un journal de sous-titres en texte brut',
+		captionLogNote:
+			'Activé par défaut. Chaque session ajoute les lignes finalisées (source et traduction) à un fichier .txt horodaté dans votre dossier d’export, ou Documents/LiveTranslation. Aucun audio n’est enregistré.',
+		captionLogFailed: 'Le journal de sous-titres n’a pu être écrit.',
 		privacy:
 			'Désactivé par défaut. Enregistre les lignes finalisées à partir de maintenant. La désactivation conserve les sessions existantes ; supprimez-les ici. Aucun audio n’est enregistré.',
 		retry: 'Réessayer l’enregistrement',
@@ -1190,6 +1198,7 @@ export const fr: Messages = {
 		recoveryRead: 'La copie de récupération de votre dernière session n’a pas pu être lue',
 		recoveryDelete: 'La copie de récupération n’a pas pu être supprimée',
 		historyStorage: 'Le dossier de l’historique n’a pu être ni lu ni modifié',
+		captionLogStorage: 'Le fichier journal de sous-titres n’a pu être écrit',
 		historySessionDeleted: 'Cette session a été supprimée et ne peut plus être renommée',
 		openLink: 'Windows n’a pas pu ouvrir la page dans votre navigateur',
 		taskFailed: 'Une tâche en arrière-plan s’est arrêtée de façon inattendue',

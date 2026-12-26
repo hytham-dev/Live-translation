@@ -3,6 +3,7 @@
 
 import { derived, get, writable } from 'svelte/store';
 import { cleanMarkerLabel, isDirty, newestDocumentId, NOTHING_SAVED } from './document';
+import { captionLog } from './captionLog';
 import { sessionHistory } from './history';
 import { options } from './preferences';
 import { noteActivity } from './sourceActivity';
@@ -134,6 +135,7 @@ function commit(c: Caption) {
 	if (language) lineLanguages.set(line.id, language);
 	transcript.update((list) => [line, ...list]);
 	sessionHistory.append({ ...line, startMs: c.startMs, endMs: c.endMs });
+	captionLog.append({ ...line, startMs: c.startMs, endMs: c.endMs });
 }
 
 function inFlight(captions: Partial<Record<Track, Caption>>): Caption[] {
@@ -229,7 +231,7 @@ export function flushTranscript() {
  *  than once — a finished record keeps its first end time. */
 export function endTranscriptSession(at?: Date): Promise<void> {
 	flushTranscript();
-	return sessionHistory.finish(at);
+	return Promise.all([sessionHistory.finish(at), captionLog.finish()]).then(() => {});
 }
 
 /** The transcript's part of `beginSession`: close the previous run's record and open this
@@ -239,6 +241,7 @@ export function beginTranscriptRun(sessionOptions: StartOptions) {
 	trackEngines.set({});
 	detectedLanguages.set({});
 	sessionHistory.begin(sessionOptions);
+	captionLog.begin(sessionOptions);
 	// Retried/new sessions append to one document without resetting its cue timeline.
 	transcriptTimeOffset = Math.max(
 		get(transcript).reduce((end, line) => Math.max(end, line.endMs ?? 0), 0),

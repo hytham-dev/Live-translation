@@ -148,7 +148,14 @@ describe('shared enums', () => {
 	// plugin's syntax, is the printed keys in the same order.
 	it('the system-wide keys Settings prints are the ones the core registers', () => {
 		const source = rust('hotkeys.rs');
-		const PLUGIN = { control: 'Control', alt: 'Alt', shift: 'Shift', p: 'KeyP', o: 'KeyO' };
+		const PLUGIN = {
+			control: 'Control',
+			alt: 'Alt',
+			shift: 'Shift',
+			p: 'KeyP',
+			o: 'KeyO',
+			mediaPlayPause: 'MediaPlayPause'
+		};
 		for (const shortcut of GLOBAL_SHORTCUTS) {
 			const variant = shortcut.replace(/(^|-)([a-z])/g, (_, _dash, c: string) => c.toUpperCase());
 			const accelerator = new RegExp(`Self::${variant} => "([^"]+)"`).exec(source)?.[1];

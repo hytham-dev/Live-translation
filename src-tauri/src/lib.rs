@@ -11,6 +11,7 @@ mod audio;
 mod awake;
 // Compiled in for the tests that keep the handler, the generated permissions and the two
 // capability files in step; `build.rs` reads the same file to generate the permissions.
+mod caption_log;
 pub mod command_names;
 mod commands;
 mod deepl;
@@ -40,6 +41,7 @@ mod timing;
 mod tray;
 mod types;
 mod update;
+mod vpa;
 mod whisper;
 mod window_fit;
 mod zoom;
@@ -252,6 +254,7 @@ pub fn run() {
             history::delete_history,
             history::delete_histories,
             history::rename_history,
+            caption_log::append_caption_log,
             lifecycle::ack_close,
             lifecycle::set_close_guard,
             lifecycle::set_close_to_tray,

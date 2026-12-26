@@ -82,8 +82,14 @@
 	onDestroy(followTheme());
 	const session = createSessionController();
 	const overlay = createOverlayController();
+	// The media-key toggle starts through the launch controller, created below.
+	let launchStart: (() => Promise<void>) | null = null;
 	const quit = createQuitController({
 		stop: () => session.stop(),
+		toggleSession: async () => {
+			if ($isRunning) await session.stop();
+			else if (launchStart) await launchStart();
+		},
 		toggleOverlayVisible: () => overlay.toggleOverlayVisible(),
 		// The system-wide Pause key, under the same conditions as the window's own.
 		togglePause: async () => {
@@ -144,6 +150,7 @@
 		applicationReady: (selected) => preflight.applicationReady(selected),
 		launching: () => device.clear()
 	});
+	launchStart = () => launch.start();
 	const rehearsalRunning = $derived(launch.rehearsalRunning);
 
 	// A cloud source that ended mid-session, continued with offline Whisper in the same run

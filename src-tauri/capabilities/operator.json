@@ -44,6 +44,7 @@
     "allow-delete-history",
     "allow-delete-histories",
  "allow-rename-history",
+    "allow-append-caption-log",
     "allow-ack-close",
     "allow-set-close-guard",
     "allow-set-close-to-tray",

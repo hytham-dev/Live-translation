@@ -99,6 +99,9 @@ export const en = {
 		shortcutMarker: 'Add a marker to the transcript while captioning',
 		shortcutFind: 'Find in the transcript, on the Transcript tab',
 		globalShortcuts: 'Use shortcuts while other apps are in front',
+		mediaKey: 'Headset play/pause starts and stops',
+		mediaKeyNote:
+			'Off by default. While on, this app takes the headset/media play-pause key (media apps will not get it) and a press stops the running session, or starts whichever mode is selected here — translation or captions only — when stopped.',
 		globalShortcutsNote:
 			'Off by default. While a session is running or paused, these two keys also work when slides or a meeting app are in front. The app learns of these two key combinations only, nothing else you type. Start and stop stay in this window.',
 		// `keys` is one combination, or a list already joined with “or”.
@@ -163,7 +166,8 @@ export const en = {
 		up: '↑',
 		down: '↓',
 		p: 'P',
-		f2: 'F2'
+		f2: 'F2',
+		mediaPlayPause: 'Play/Pause'
 	},
 
 	state: {
@@ -592,6 +596,10 @@ export const en = {
 		stored: 'Transcript history is saved locally until you delete it.',
 		heading: 'Transcript history',
 		enable: 'Automatically save sessions locally',
+		captionLog: 'Auto-save a plain-text captions log',
+		captionLogNote:
+			'On by default. Each session appends finished lines (source and translation) to a timestamped .txt file in your export folder, or Documents/LiveTranslation. No audio is saved.',
+		captionLogFailed: 'The captions log could not be written.',
 		privacy:
 			'Off by default. Saves finalized lines from now on. Turning this off keeps existing sessions; delete them here. No audio is saved.',
 		retry: 'Retry saving',
@@ -1227,6 +1235,7 @@ export const en = {
 		recoveryRead: 'The recovery copy from your last session could not be read',
 		recoveryDelete: 'The recovery copy could not be deleted',
 		historyStorage: 'The history folder could not be read or changed',
+		captionLogStorage: 'The captions log file could not be written',
 		/** The window's own, not the core's: a session renamed just after it was deleted. */
 		historySessionDeleted: 'This session was deleted, so it can no longer be renamed',
 		openLink: 'Windows could not open the page in your browser',

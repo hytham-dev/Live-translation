@@ -94,3 +94,11 @@ Enter date bounds in year-month-day order or use the calendar button (**YYYY-MM-
 localised error without replacing the last valid filter. Both bounds include the full local day.
 Clear a field to remove one bound, or click **Clear filters** to reset search, dates and language.
 The native calendar popup follows your system's regional format.
+
+## Auto-saved captions log
+
+Separate from history, **Auto-save a plain-text captions log** (same Settings page, on by
+default) appends every finished line — source and translation, with an elapsed-time clock —
+as it completes, to a timestamped `captions-YYYYMMDD-HHMMSS.txt` in the folder your last
+export went to, or `Documents/LiveTranslation`. It is a plain document you can open, copy or
+delete without the app; turning it off stops future writes and keeps existing files.

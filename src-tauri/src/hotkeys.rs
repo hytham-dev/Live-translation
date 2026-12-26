@@ -8,7 +8,13 @@
 //! transcript.
 //!
 //! Held only while the switch is on and a session is running or paused, so an idle app holds no
-//! key at all and another application can have the combination. The front-end pushes both
+//! key at all and another application can have the combination.
+//!
+//! One deliberate exception, its own opt-in switch (off by default): the headset/media
+//! play-pause key (`MediaPlayPause`, `VK_MEDIA_PLAY_PAUSE` on Windows) starts or stops the
+//! session — translation or captions-only, whichever is configured — because the operator
+//! asked for exactly that from their headset. Holding it takes it from media apps while the
+//! switch is on, which is why it is separate and off until chosen; the Settings row says so. The front-end pushes both
 //! facts through `set_global_shortcuts` whenever either changes, as it pushes the tray's state,
 //! and gets back which keys are held and which the system refused, for the Settings row.
 //!
@@ -40,6 +46,7 @@ use crate::tray::{self, TrayCommand};
 pub enum GlobalShortcut {
     TogglePause,
     ToggleOverlay,
+    MediaPlayPause,
 }
 
 /// Two presses of the same combination closer together than this are one press. Windows is
@@ -48,7 +55,9 @@ pub enum GlobalShortcut {
 const QUIET: Duration = Duration::from_millis(400);
 
 impl GlobalShortcut {
-    pub const ALL: [Self; 2] = [Self::TogglePause, Self::ToggleOverlay];
+    /// The two combinations held only while a session runs.
+    pub const COMBINATIONS: [Self; 2] = [Self::TogglePause, Self::ToggleOverlay];
+    pub const ALL: [Self; 3] = [Self::TogglePause, Self::ToggleOverlay, Self::MediaPlayPause];
 
     /// The combination, in the plugin's syntax. The operator window's own P and O with Alt
     /// added (Option on a Mac), and Control rather than Command on a Mac: three modifiers that
@@ -59,6 +68,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => "Control+Alt+Shift+KeyP",
             Self::ToggleOverlay => "Control+Alt+Shift+KeyO",
+            Self::MediaPlayPause => "MediaPlayPause",
         }
     }
 
@@ -73,6 +83,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => TrayCommand::TogglePause,
             Self::ToggleOverlay => TrayCommand::ToggleOverlay,
+            Self::MediaPlayPause => TrayCommand::ToggleSession,
         }
     }
 
@@ -80,6 +91,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => 1,
             Self::ToggleOverlay => 2,
+            Self::MediaPlayPause => 4,
         }
     }
 
@@ -115,27 +127,29 @@ trait Registrar {
 /// same, so a press that still arrives does nothing; the system frees it when the app exits.
 fn reconcile(
     held: &mut Vec<GlobalShortcut>,
-    want: bool,
+    want: &[GlobalShortcut],
     os: &impl Registrar,
 ) -> GlobalShortcutStatus {
     let mut failed = Vec::new();
-    if want {
-        for key in GlobalShortcut::ALL {
-            if held.contains(&key) {
-                continue;
-            }
-            match os.register(key) {
-                Ok(()) => held.push(key),
-                Err(error) => {
-                    tracing::warn!("could not register the system-wide {key:?} shortcut: {error}");
-                    failed.push(key);
-                }
-            }
+    // Release first, so switching one key off never waits on registering another.
+    let mut still_held = Vec::new();
+    for key in held.drain(..) {
+        if want.contains(&key) {
+            still_held.push(key);
+        } else if let Err(error) = os.unregister(key) {
+            tracing::warn!("could not release the system-wide {key:?} shortcut: {error}");
         }
-    } else {
-        for key in held.drain(..) {
-            if let Err(error) = os.unregister(key) {
-                tracing::warn!("could not release the system-wide {key:?} shortcut: {error}");
+    }
+    *held = still_held;
+    for key in want {
+        if held.contains(key) {
+            continue;
+        }
+        match os.register(*key) {
+            Ok(()) => held.push(*key),
+            Err(error) => {
+                tracing::warn!("could not register the system-wide {key:?} shortcut: {error}");
+                failed.push(*key);
             }
         }
     }
@@ -149,13 +163,17 @@ fn reconcile(
 /// The quiet period for each combination.
 #[derive(Default)]
 struct Debounce {
-    last: [Option<Instant>; 2],
+    last: [Option<Instant>; 3],
 }
 
 impl Debounce {
     /// Whether a press at `now` acts. Every press, acted on or not, restarts the quiet period.
     fn allow(&mut self, key: GlobalShortcut, now: Instant) -> bool {
-        let slot = &mut self.last[usize::from(key.bit() - 1)];
+        let slot = &mut self.last[match key {
+            GlobalShortcut::TogglePause => 0,
+            GlobalShortcut::ToggleOverlay => 1,
+            GlobalShortcut::MediaPlayPause => 2,
+        }];
         let quiet = slot.is_none_or(|last| now.saturating_duration_since(last) >= QUIET);
         *slot = Some(now);
         quiet
@@ -173,9 +191,9 @@ pub struct Hotkeys {
 }
 
 impl Hotkeys {
-    fn apply(&self, want: bool, os: &impl Registrar) -> GlobalShortcutStatus {
+    fn apply(&self, want: &[GlobalShortcut], os: &impl Registrar) -> GlobalShortcutStatus {
         let mut held = lock(&self.held);
-        if !want {
+        if want.is_empty() {
             // Before the system is asked, so a press racing the release does nothing.
             self.live.store(0, Ordering::Relaxed);
         }
@@ -190,6 +208,12 @@ impl Hotkeys {
     }
 
     /// Whether a press should be acted on: one of ours, held, and not a repeat.
+    #[cfg(windows)]
+    /// The VPA listener's press (`vpa.rs`): the media key's debounce and held-check.
+    pub(crate) fn accept_media(&self, now: Instant) -> bool {
+        self.accept(GlobalShortcut::MediaPlayPause, ShortcutState::Pressed, now)
+    }
+
     fn accept(&self, key: GlobalShortcut, state: ShortcutState, now: Instant) -> bool {
         state == ShortcutState::Pressed && self.holds(key) && lock(&self.debounce).allow(key, now)
     }
@@ -250,8 +274,9 @@ fn on_shortcut(app: &AppHandle, shortcut: &Shortcut, event: ShortcutEvent) {
 /// Let go of every key as the app exits. The system would free them with the process; this
 /// makes it explicit, and keeps a slow shutdown from acting on a press.
 pub fn release(app: &AppHandle) {
+    crate::vpa::sync(app, false);
     if let Some(hotkeys) = app.try_state::<Hotkeys>() {
-        hotkeys.apply(false, &Os(app));
+        hotkeys.apply(&[], &Os(app));
     }
 }
 
@@ -271,8 +296,22 @@ pub fn set_global_shortcuts(
     hotkeys: State<'_, Hotkeys>,
     enabled: bool,
     session_active: bool,
+    media_key_enabled: bool,
 ) -> GlobalShortcutStatus {
-    hotkeys.apply(should_hold(enabled, session_active), &Os(&app))
+    let mut want: Vec<GlobalShortcut> = if should_hold(enabled, session_active) {
+        GlobalShortcut::COMBINATIONS.to_vec()
+    } else {
+        Vec::new()
+    };
+    // The media key is held whenever its switch is on, session or not: starting from idle
+    // is the point. It is the operator's explicit opt-in, off by default.
+    if media_key_enabled {
+        want.push(GlobalShortcut::MediaPlayPause);
+    }
+    let status = hotkeys.apply(&want, &Os(&app));
+    // The headset voice-assistant button rides the same switch (best effort, `vpa.rs`).
+    crate::vpa::sync(&app, media_key_enabled);
+    status
 }
 
 #[cfg(test)]
@@ -309,7 +348,7 @@ mod tests {
         }
     }
 
-    use GlobalShortcut::{ToggleOverlay, TogglePause};
+    use GlobalShortcut::{MediaPlayPause, ToggleOverlay, TogglePause};
 
     #[test]
     fn held_only_while_the_switch_is_on_and_a_session_runs() {
@@ -339,26 +378,33 @@ mod tests {
         assert_eq!(GlobalShortcut::of(&other), None);
     }
 
-    /// Neither key starts or stops a session: each asks for what the tray's entries ask for.
+    /// The combinations never start or stop a session; the media key, its own opt-in, is
+    /// the one deliberate exception and asks for the session toggle.
     #[test]
-    fn a_press_asks_for_pause_or_the_overlay_never_start_or_stop() {
+    fn combinations_never_start_or_stop_but_the_media_key_toggles_the_session() {
         assert!(matches!(TogglePause.command(), TrayCommand::TogglePause));
         assert!(matches!(
             ToggleOverlay.command(),
             TrayCommand::ToggleOverlay
         ));
+        assert!(matches!(
+            MediaPlayPause.command(),
+            TrayCommand::ToggleSession
+        ));
+        assert_eq!(MediaPlayPause.accelerator(), "MediaPlayPause");
+        assert!(MediaPlayPause.shortcut().is_ok());
     }
 
     #[test]
     fn switching_on_registers_both_and_off_releases_both() {
         let hotkeys = Hotkeys::default();
         let os = Fake::default();
-        let on = hotkeys.apply(true, &os);
+        let on = hotkeys.apply(&GlobalShortcut::COMBINATIONS, &os);
         assert_eq!(on.registered, [TogglePause, ToggleOverlay]);
         assert!(on.failed.is_empty());
         assert!(hotkeys.holds(TogglePause) && hotkeys.holds(ToggleOverlay));
 
-        let off = hotkeys.apply(false, &os);
+        let off = hotkeys.apply(&[], &os);
         assert_eq!(off, GlobalShortcutStatus::default());
         assert!(!hotkeys.holds(TogglePause) && !hotkeys.holds(ToggleOverlay));
         assert_eq!(
@@ -377,13 +423,13 @@ mod tests {
     fn a_repeated_push_registers_nothing_twice() {
         let hotkeys = Hotkeys::default();
         let os = Fake::default();
-        hotkeys.apply(true, &os);
-        hotkeys.apply(true, &os);
+        hotkeys.apply(&GlobalShortcut::COMBINATIONS, &os);
+        hotkeys.apply(&GlobalShortcut::COMBINATIONS, &os);
         assert_eq!(os.calls.borrow().len(), 2);
         // And an idle app that was never on releases nothing.
         let idle = Hotkeys::default();
         let os = Fake::default();
-        idle.apply(false, &os);
+        idle.apply(&[], &os);
         assert!(os.calls.borrow().is_empty());
     }
 
@@ -396,14 +442,14 @@ mod tests {
             refuse: vec![ToggleOverlay],
             ..Fake::default()
         };
-        let status = hotkeys.apply(true, &os);
+        let status = hotkeys.apply(&GlobalShortcut::COMBINATIONS, &os);
         assert_eq!(status.registered, [TogglePause]);
         assert_eq!(status.failed, [ToggleOverlay]);
         assert!(hotkeys.holds(TogglePause));
         assert!(!hotkeys.holds(ToggleOverlay));
 
         let freed = Fake::default();
-        let status = hotkeys.apply(true, &freed);
+        let status = hotkeys.apply(&GlobalShortcut::COMBINATIONS, &freed);
         assert_eq!(status.registered, [TogglePause, ToggleOverlay]);
         assert!(status.failed.is_empty());
         assert_eq!(*freed.calls.borrow(), [("register", ToggleOverlay)]);
@@ -417,8 +463,8 @@ mod tests {
             refuse_release: true,
             ..Fake::default()
         };
-        hotkeys.apply(true, &os);
-        let status = hotkeys.apply(false, &os);
+        hotkeys.apply(&GlobalShortcut::COMBINATIONS, &os);
+        let status = hotkeys.apply(&[], &os);
         assert!(status.registered.is_empty());
         assert!(!hotkeys.accept(TogglePause, ShortcutState::Pressed, Instant::now()));
     }
@@ -428,7 +474,7 @@ mod tests {
         let hotkeys = Hotkeys::default();
         let now = Instant::now();
         assert!(!hotkeys.accept(TogglePause, ShortcutState::Pressed, now));
-        hotkeys.apply(true, &Fake::default());
+        hotkeys.apply(&GlobalShortcut::COMBINATIONS, &Fake::default());
         assert!(!hotkeys.accept(TogglePause, ShortcutState::Released, now));
         assert!(hotkeys.accept(TogglePause, ShortcutState::Pressed, now));
     }

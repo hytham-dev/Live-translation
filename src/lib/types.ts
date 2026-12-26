@@ -581,6 +581,7 @@ export interface UpdateStatus {
 export const TRAY_COMMANDS = [
 	'toggle-overlay',
 	'toggle-pause',
+	'toggle-session',
 	'stop-session',
 	'open-settings',
 	'quit'
@@ -590,7 +591,7 @@ export type TrayCommand = (typeof TRAY_COMMANDS)[number];
 /** The opt-in system-wide keys: Pause / resume and Show / hide overlay, never Start or Stop.
  *  A press arrives as the `tray-command` of the same name. Mirrors `GlobalShortcut` in
  *  `src-tauri/src/hotkeys.rs`. */
-export const GLOBAL_SHORTCUTS = ['toggle-pause', 'toggle-overlay'] as const;
+export const GLOBAL_SHORTCUTS = ['toggle-pause', 'toggle-overlay', 'media-play-pause'] as const;
 export type GlobalShortcut = (typeof GLOBAL_SHORTCUTS)[number];
 
 /** What `set_global_shortcuts` answers: the keys held now, and the ones the system refused

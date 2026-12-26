@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { localeTag, t } from './i18n';
-	import { globalShortcuts } from './stores';
+	import { globalShortcuts, mediaKeyToggle } from './stores';
 	import {
 		ariaGlobalShortcut,
 		globalKeyParts,
@@ -20,6 +20,7 @@
 	const refused = $derived($globalShortcuts ? refusedLabels($globalShortcutStatus, $t.keys) : []);
 	const label = (shortcut: (typeof GLOBAL_SHORTCUTS)[number]) =>
 		shortcut === 'toggle-pause' ? $t.usability.shortcutPause : $t.usability.shortcutOverlay;
+	const combinations = GLOBAL_SHORTCUTS.filter((shortcut) => shortcut !== 'media-play-pause');
 </script>
 
 <section class="global">
@@ -31,13 +32,20 @@
 		onchange={(value) => globalShortcuts.set(value)}
 	/>
 	<dl>
-		{#each GLOBAL_SHORTCUTS as shortcut (shortcut)}
+		{#each combinations as shortcut (shortcut)}
 			<dt aria-keyshortcuts={ariaGlobalShortcut(shortcut)}>
 				<Kbd parts={globalKeyParts(shortcut, $t.keys)} />
 			</dt>
 			<dd>{label(shortcut)}</dd>
 		{/each}
 	</dl>
+	<Preference
+		label={$t.usability.mediaKey}
+		note={$t.usability.mediaKeyNote}
+		checked={$mediaKeyToggle}
+		disabled={browserMode}
+		onchange={(value) => mediaKeyToggle.set(value)}
+	/>
 	<!-- Always in the page, so a refusal is announced when it appears rather than missed
 	     because the region arrived with it. -->
 	<p class="refused" role="status">

@@ -1,6 +1,10 @@
 # Privacy Policy — Live Translation & Subtitles
 
-**Effective date:** 14 December 2026 (Mistral subtitles now also send your chosen spoken language
+**Effective date:** 26 December 2026 (an auto-saved plain-text captions log, on by default,
+appends finished caption lines to a timestamped file in your export folder or
+Documents/LiveTranslation; turn it off in Transcript history)
+
+Previous version: 14 December 2026 (Mistral subtitles now also send your chosen spoken language
 when set, alongside OpenAI subtitles; interrupted or cancelled local model downloads keep
 `<model>.part` in the models folder so the next download can resume where it left off)
 
@@ -80,9 +84,9 @@ connection.
 ## Captions and transcripts
 
 Caption text is held in memory while the app runs, and the full session is kept intact: the
-transcript is never truncated or discarded behind your back. A transcript is written to disk only
-when you explicitly save it, or if you turn on the optional recovery copy or session history
-described below. Saved transcripts are never uploaded automatically. Markers you add to the
+transcript is never truncated or discarded behind your back. A transcript is written to disk when you explicitly save it, by the auto-saved captions log
+described below (on by default), or if you turn on the optional recovery copy or session
+history. Saved transcripts are never uploaded automatically. Markers you add to the
 transcript (such as a talk's start or a speaker's name) are stored and exported with it; break
 notices shown on the overlay stay in memory only.
 
@@ -98,6 +102,17 @@ Clipboard may offer it to your nearby Apple devices. The app writes to the clipb
 reads from it.
 
 Closing the app with unsaved captions asks whether to save or discard them first.
+
+## Auto-saved captions log
+
+The captions log is **on by default**; turn off *Auto-save a plain-text captions log* in
+Transcript history to stop it. Each session appends every finished caption line — source text
+and translation, with an elapsed-time clock — as it completes, to a timestamped plain-text
+file (`captions-YYYYMMDD-HHMMSS.txt`) in the folder your last export went to, or in
+`Documents/LiveTranslation` if you have never exported. No audio, credentials or device names
+are written. Files are local, unencrypted, never uploaded automatically and never expire on
+their own; delete them like any other document. Turning the log off stops future writes and
+keeps existing files.
 
 ## Optional local recovery copy
 

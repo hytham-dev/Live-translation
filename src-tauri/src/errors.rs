@@ -126,6 +126,8 @@ pub mod id {
     /// all three, unlike the spool's: the History tab puts its own sentence in front of it, and
     /// the detail names the file and the reason.
     pub const HISTORY_STORAGE: &str = "error.historyStorage";
+    /// The auto-saved plain-text captions log could not be appended.
+    pub const CAPTION_LOG_STORAGE: &str = "error.captionLogStorage";
     /// Windows would not open the support page in the default browser.
     pub const OPEN_LINK: &str = "error.openLink";
     /// A blocking task panicked or was cancelled. Nothing the operator did.

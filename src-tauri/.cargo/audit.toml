@@ -4,8 +4,9 @@
 #
 # Cargo.lock lists the dependencies of every platform. The crates below are compiled only for
 # Linux, and so into the released .deb, .rpm and AppImage; none is in the Windows app or the Mac
-# app. Each entry is a notice that a crate is unmaintained, not a vulnerability: one of those is
-# fixed, not ignored, whichever system it reaches. To check again after a dependency update,
+# app. The entries below are unmaintained notices, plus one vulnerability with no fix this
+# lockfile can move to (its entry says why); a vulnerability with a reachable fix is fixed, not
+# ignored, whichever system it reaches. To check again after a dependency update,
 # `cargo tree --target x86_64-pc-windows-msvc -i <crate>` and the same with
 # `--target aarch64-apple-darwin`, from src-tauri/, should find nothing for each one; remove the
 # entry when the crate leaves Cargo.lock.
@@ -20,4 +21,12 @@ ignore = [
     "RUSTSEC-2026-0371", # zbus_names
     "RUSTSEC-2026-0370", # zvariant
     "RUSTSEC-2026-0372", # zvariant_derive
+    # zbus 5.19.0 (same Linux-only parents as above) stops reading from the D-Bus connection
+    # when a message header carries an unknown field code, so a local peer can cut the app off
+    # from the bus (CVSS 5.5, local, availability only). Patched only in zbus >= 6.9.0; there is
+    # no 5.x fix, and neither parent can move yet: keyring 4.2.0 pins
+    # zbus-secret-service-keyring-store 1.0.1 (secret-service 5, zbus 5), and
+    # tauri-plugin-single-instance 2.5.5 (newest 2.5.x) requires zbus ^5.9. Remove this entry
+    # with the three above when both parents reach zbus 6.9+.
+    "RUSTSEC-2026-0724", # zbus
 ]

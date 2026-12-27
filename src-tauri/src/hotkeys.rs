@@ -11,7 +11,7 @@
 //! key at all and another application can have the combination.
 //!
 //! One deliberate exception, its own opt-in switch (off by default): the headset/media
-//! play-pause key (`MediaPlayPause`, `VK_MEDIA_PLAY_PAUSE` on Windows) starts or stops the
+//! Next Track key (`MediaTrackNext`, `VK_MEDIA_NEXT_TRACK` on Windows) starts or stops the
 //! session — translation or captions-only, whichever is configured — because the operator
 //! asked for exactly that from their headset. Holding it takes it from media apps while the
 //! switch is on, which is why it is separate and off until chosen; the Settings row says so. The front-end pushes both
@@ -46,7 +46,7 @@ use crate::tray::{self, TrayCommand};
 pub enum GlobalShortcut {
     TogglePause,
     ToggleOverlay,
-    MediaPlayPause,
+    MediaTrackNext,
 }
 
 /// Two presses of the same combination closer together than this are one press. Windows is
@@ -57,7 +57,7 @@ const QUIET: Duration = Duration::from_millis(400);
 impl GlobalShortcut {
     /// The two combinations held only while a session runs.
     pub const COMBINATIONS: [Self; 2] = [Self::TogglePause, Self::ToggleOverlay];
-    pub const ALL: [Self; 3] = [Self::TogglePause, Self::ToggleOverlay, Self::MediaPlayPause];
+    pub const ALL: [Self; 3] = [Self::TogglePause, Self::ToggleOverlay, Self::MediaTrackNext];
 
     /// The combination, in the plugin's syntax. The operator window's own P and O with Alt
     /// added (Option on a Mac), and Control rather than Command on a Mac: three modifiers that
@@ -68,7 +68,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => "Control+Alt+Shift+KeyP",
             Self::ToggleOverlay => "Control+Alt+Shift+KeyO",
-            Self::MediaPlayPause => "MediaPlayPause",
+            Self::MediaTrackNext => "MediaTrackNext",
         }
     }
 
@@ -83,7 +83,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => TrayCommand::TogglePause,
             Self::ToggleOverlay => TrayCommand::ToggleOverlay,
-            Self::MediaPlayPause => TrayCommand::ToggleSession,
+            Self::MediaTrackNext => TrayCommand::ToggleSession,
         }
     }
 
@@ -91,7 +91,7 @@ impl GlobalShortcut {
         match self {
             Self::TogglePause => 1,
             Self::ToggleOverlay => 2,
-            Self::MediaPlayPause => 4,
+            Self::MediaTrackNext => 4,
         }
     }
 
@@ -172,7 +172,7 @@ impl Debounce {
         let slot = &mut self.last[match key {
             GlobalShortcut::TogglePause => 0,
             GlobalShortcut::ToggleOverlay => 1,
-            GlobalShortcut::MediaPlayPause => 2,
+            GlobalShortcut::MediaTrackNext => 2,
         }];
         let quiet = slot.is_none_or(|last| now.saturating_duration_since(last) >= QUIET);
         *slot = Some(now);
@@ -211,7 +211,7 @@ impl Hotkeys {
     #[cfg(windows)]
     /// The VPA listener's press (`vpa.rs`): the media key's debounce and held-check.
     pub(crate) fn accept_media(&self, now: Instant) -> bool {
-        self.accept(GlobalShortcut::MediaPlayPause, ShortcutState::Pressed, now)
+        self.accept(GlobalShortcut::MediaTrackNext, ShortcutState::Pressed, now)
     }
 
     fn accept(&self, key: GlobalShortcut, state: ShortcutState, now: Instant) -> bool {
@@ -306,7 +306,7 @@ pub fn set_global_shortcuts(
     // The media key is held whenever its switch is on, session or not: starting from idle
     // is the point. It is the operator's explicit opt-in, off by default.
     if media_key_enabled {
-        want.push(GlobalShortcut::MediaPlayPause);
+        want.push(GlobalShortcut::MediaTrackNext);
     }
     let status = hotkeys.apply(&want, &Os(&app));
     // The headset voice-assistant button rides the same switch (best effort, `vpa.rs`).
@@ -348,7 +348,7 @@ mod tests {
         }
     }
 
-    use GlobalShortcut::{MediaPlayPause, ToggleOverlay, TogglePause};
+    use GlobalShortcut::{MediaTrackNext, ToggleOverlay, TogglePause};
 
     #[test]
     fn held_only_while_the_switch_is_on_and_a_session_runs() {
@@ -388,11 +388,11 @@ mod tests {
             TrayCommand::ToggleOverlay
         ));
         assert!(matches!(
-            MediaPlayPause.command(),
+            MediaTrackNext.command(),
             TrayCommand::ToggleSession
         ));
-        assert_eq!(MediaPlayPause.accelerator(), "MediaPlayPause");
-        assert!(MediaPlayPause.shortcut().is_ok());
+        assert_eq!(MediaTrackNext.accelerator(), "MediaTrackNext");
+        assert!(MediaTrackNext.shortcut().is_ok());
     }
 
     #[test]

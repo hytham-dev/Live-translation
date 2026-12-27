@@ -106,9 +106,9 @@ export const fr: Messages = {
 		shortcutMarker: 'Ajouter un repère à la transcription pendant le sous-titrage',
 		shortcutFind: 'Rechercher dans la transcription, dans l’onglet Transcription',
 		globalShortcuts: 'Utiliser les raccourcis lorsque d’autres applications sont au premier plan',
-		mediaKey: 'Lecture/pause du casque pour démarrer et arrêter',
+		mediaKey: 'Piste suivante du casque pour démarrer et arrêter',
 		mediaKeyNote:
-			'Désactivé par défaut. Activé, cette application prend la touche lecture/pause du casque (les applications multimédias ne la recevront pas) : une pression arrête la session en cours, ou démarre le mode sélectionné ici — traduction ou sous-titres seuls — si rien ne tourne.',
+			'Désactivé par défaut. Activé, cette application prend la touche piste suivante du casque (les applications multimédias ne la recevront pas) : une pression arrête la session en cours, ou démarre le mode sélectionné ici — traduction ou sous-titres seuls — si rien ne tourne.',
 		globalShortcutsNote:
 			'Désactivé par défaut. Pendant une session, même en pause, ces deux raccourcis fonctionnent aussi lorsque des diapositives ou une application de réunion sont au premier plan. L’application ne reçoit que ces deux combinaisons de touches, rien d’autre de ce que vous tapez. Démarrer et arrêter restent dans cette fenêtre.',
 		globalRefused: (keys: string, count: number) =>
@@ -169,7 +169,7 @@ export const fr: Messages = {
 		down: '↓',
 		p: 'P',
 		f2: 'F2',
-		mediaPlayPause: 'Lecture/Pause'
+		mediaTrackNext: 'Piste suivante'
 	},
 
 	state: {

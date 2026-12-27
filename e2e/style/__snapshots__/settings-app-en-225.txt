@@ -116,7 +116,7 @@ div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(2) { font
 div.settings[role=tabpanel] "App" › section.global › dl › dt:nth(2) › kbd.ui-kbd { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 24.75px; font-weight: 500; line-height: 1; padding: 9px 18px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
 div.settings[role=tabpanel] "App" › section.global › dl › dd:nth(2) { line-height: 1.5; color: #8b93a1; margin: 0px }
 div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) { line-height: 1.5; text-wrap-style: pretty; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 18px }
-div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › input[type=checkbox] "Headset play/pause starts and s…" { color: #ffffff; display: block; margin: 7.2px 3px 3px 4px }
+div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › input[type=checkbox] "Headset Next Track starts and s…" { color: #ffffff; display: block; margin: 7.2px 3px 3px 4px }
 div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › span { display: block }
 div.settings[role=tabpanel] "App" › section.global › label.ui-pref:nth(2) › span › small { color: #8b93a1; display: block; margin: 9px 0px 0px }
 div.settings[role=tabpanel] "App" › section.global › p.refused[role=status] { line-height: 1.5; text-wrap-style: pretty; color: #ffd39a; margin: 0px }

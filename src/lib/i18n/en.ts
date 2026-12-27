@@ -99,9 +99,9 @@ export const en = {
 		shortcutMarker: 'Add a marker to the transcript while captioning',
 		shortcutFind: 'Find in the transcript, on the Transcript tab',
 		globalShortcuts: 'Use shortcuts while other apps are in front',
-		mediaKey: 'Headset play/pause starts and stops',
+		mediaKey: 'Headset Next Track starts and stops',
 		mediaKeyNote:
-			'Off by default. While on, this app takes the headset/media play-pause key (media apps will not get it) and a press stops the running session, or starts whichever mode is selected here — translation or captions only — when stopped.',
+			'Off by default. While on, this app takes the headset/media Next Track key (media apps will not get it) and a press stops the running session, or starts whichever mode is selected here — translation or captions only — when stopped.',
 		globalShortcutsNote:
 			'Off by default. While a session is running or paused, these two keys also work when slides or a meeting app are in front. The app learns of these two key combinations only, nothing else you type. Start and stop stay in this window.',
 		// `keys` is one combination, or a list already joined with “or”.
@@ -167,7 +167,7 @@ export const en = {
 		down: '↓',
 		p: 'P',
 		f2: 'F2',
-		mediaPlayPause: 'Play/Pause'
+		mediaTrackNext: 'Next Track'
 	},
 
 	state: {

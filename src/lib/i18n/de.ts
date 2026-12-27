@@ -105,9 +105,9 @@ export const de: Messages = {
 		shortcutMarker: 'Während der Untertitelung eine Marke ins Transkript setzen',
 		shortcutFind: 'Im Transkript suchen, auf dem Reiter Transkript',
 		globalShortcuts: 'Tastenkombinationen auch nutzen, wenn andere Apps im Vordergrund sind',
-		mediaKey: 'Headset-Wiedergabe/Pause startet und stoppt',
+		mediaKey: 'Headset-Taste „Nächster Titel“ startet und stoppt',
 		mediaKeyNote:
-			'Standardmäßig aus. Wenn aktiv, übernimmt diese App die Wiedergabe-/Pause-Taste des Headsets (Medien-Apps erhalten sie nicht): Ein Druck stoppt die laufende Sitzung oder startet den hier ausgewählten Modus — Übersetzung oder nur Untertitel — wenn nichts läuft.',
+			'Standardmäßig aus. Wenn aktiv, übernimmt diese App die Taste „Nächster Titel“ des Headsets (Medien-Apps erhalten sie nicht): Ein Druck stoppt die laufende Sitzung oder startet den hier ausgewählten Modus — Übersetzung oder nur Untertitel — wenn nichts läuft.',
 		globalShortcutsNote:
 			'Standardmäßig aus. Während einer laufenden oder pausierten Sitzung funktionieren diese beiden Tastenkombinationen auch, wenn Folien oder eine Meeting-App im Vordergrund sind. Die App erfährt nur von diesen beiden Kombinationen, von nichts anderem, das Sie tippen. Starten und Stoppen bleiben in diesem Fenster.',
 		globalRefused: (keys: string, count: number) =>
@@ -166,7 +166,7 @@ export const de: Messages = {
 		down: '↓',
 		p: 'P',
 		f2: 'F2',
-		mediaPlayPause: 'Wiedergabe/Pause'
+		mediaTrackNext: 'Nächster Titel'
 	},
 
 	state: {

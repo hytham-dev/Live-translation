@@ -20,7 +20,7 @@
 	const refused = $derived($globalShortcuts ? refusedLabels($globalShortcutStatus, $t.keys) : []);
 	const label = (shortcut: (typeof GLOBAL_SHORTCUTS)[number]) =>
 		shortcut === 'toggle-pause' ? $t.usability.shortcutPause : $t.usability.shortcutOverlay;
-	const combinations = GLOBAL_SHORTCUTS.filter((shortcut) => shortcut !== 'media-play-pause');
+	const combinations = GLOBAL_SHORTCUTS.filter((shortcut) => shortcut !== 'media-track-next');
 </script>
 
 <section class="global">

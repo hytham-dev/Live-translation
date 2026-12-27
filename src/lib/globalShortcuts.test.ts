@@ -28,8 +28,8 @@ describe('system-wide shortcuts', () => {
 		expect(GLOBAL_SHORTCUT_KEYS['toggle-pause'].at(-1)).toBe(SHORTCUT_KEYS.togglePause.at(-1));
 		expect(GLOBAL_SHORTCUT_KEYS['toggle-overlay'].at(-1)).toBe(SHORTCUT_KEYS.toggleOverlay.at(-1));
 		// The media key is the deliberate exception: no modifiers, its own opt-in.
-		expect(GLOBAL_SHORTCUT_KEYS['media-play-pause']).toEqual(['mediaPlayPause']);
-		for (const shortcut of GLOBAL_SHORTCUTS.filter((s) => s !== 'media-play-pause')) {
+		expect(GLOBAL_SHORTCUT_KEYS['media-track-next']).toEqual(['mediaTrackNext']);
+		for (const shortcut of GLOBAL_SHORTCUTS.filter((s) => s !== 'media-track-next')) {
 			expect(GLOBAL_SHORTCUT_KEYS[shortcut]).toContain('alt');
 			expect(GLOBAL_SHORTCUT_KEYS[shortcut]).toContain('control');
 		}

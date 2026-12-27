@@ -9,7 +9,7 @@ import type { GlobalShortcut, GlobalShortcutStatus } from './types';
 /** A key of a system-wide combination, as the catalog names it (`$t.keys`). `control` is the
  *  Control key on every system, unlike the window shortcuts' `ctrl`, which is Command on a
  *  Mac: the system-wide keys are ⌃⌥⇧ there, a set Mac apps leave alone. */
-export type GlobalKeyName = 'control' | 'alt' | 'shift' | 'p' | 'o' | 'mediaPlayPause';
+export type GlobalKeyName = 'control' | 'alt' | 'shift' | 'p' | 'o' | 'mediaTrackNext';
 
 /** Each combination: the window's own P and O with Alt added. Ctrl+Alt+Shift is a set that
  *  PowerPoint, Keynote, Zoom, Teams and the browsers do not use, where Ctrl+Shift+P opens a
@@ -17,7 +17,7 @@ export type GlobalKeyName = 'control' | 'alt' | 'shift' | 'p' | 'o' | 'mediaPlay
 export const GLOBAL_SHORTCUT_KEYS: Record<GlobalShortcut, readonly GlobalKeyName[]> = {
 	'toggle-pause': ['control', 'alt', 'shift', 'p'],
 	'toggle-overlay': ['control', 'alt', 'shift', 'o'],
-	'media-play-pause': ['mediaPlayPause']
+	'media-track-next': ['mediaTrackNext']
 };
 
 /** ARIA's names for the keys, whatever the interface language. */
@@ -27,7 +27,7 @@ const ARIA: Record<GlobalKeyName, string> = {
 	shift: 'Shift',
 	p: 'P',
 	o: 'O',
-	mediaPlayPause: 'MediaPlayPause'
+	mediaTrackNext: 'MediaTrackNext'
 };
 
 /** The keys in the order the system writes them: Ctrl, Alt, Shift on Windows; Control, Option,

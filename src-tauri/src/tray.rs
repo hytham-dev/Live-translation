@@ -45,7 +45,7 @@ const MENU_ON_LEFT_CLICK: bool = cfg!(target_os = "macos");
 pub enum TrayCommand {
     ToggleOverlay,
     TogglePause,
-    /// The headset/media play-pause key (`hotkeys.rs`): start with the configured setup
+    /// The headset/media Next Track key (`hotkeys.rs`): start with the configured setup
     /// (translation or captions-only) when idle, stop when running.
     ToggleSession,
     StopSession,

@@ -154,7 +154,7 @@ describe('shared enums', () => {
 			shift: 'Shift',
 			p: 'KeyP',
 			o: 'KeyO',
-			mediaPlayPause: 'MediaPlayPause'
+			mediaTrackNext: 'MediaTrackNext'
 		};
 		for (const shortcut of GLOBAL_SHORTCUTS) {
 			const variant = shortcut.replace(/(^|-)([a-z])/g, (_, _dash, c: string) => c.toUpperCase());

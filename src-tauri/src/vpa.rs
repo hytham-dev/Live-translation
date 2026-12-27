@@ -5,7 +5,7 @@
 //! that path cannot be captured here. Some headsets and USB dongles instead (or also)
 //! report the HID Consumer-page Voice Command usage (`0x0C`/`0xCF`). While the media-key
 //! switch is on, this listens for exactly that usage through Raw Input and treats it like
-//! the play/pause key. When the headset sends neither, play/pause remains the control.
+//! the Next Track key. When the headset sends neither, Next Track is the default control.
 //! Nothing else is read: registration is the Consumer Control collection only, and only
 //! the Voice Command usage is acted on.
 
@@ -133,7 +133,7 @@ mod windows_impl {
                         let app = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const AppHandle;
                         if !app.is_null() {
                             let app = &*app;
-                            // Same debounce and held-check as the play/pause key itself.
+                            // Same debounce and held-check as the Next Track key itself.
                             if app.state::<Hotkeys>().accept_media(Instant::now()) {
                                 tray::emit(app, TrayCommand::ToggleSession);
                             }
@@ -246,6 +246,6 @@ mod windows_impl {
 #[cfg(windows)]
 pub use windows_impl::sync;
 
-/// Other systems: no VPA capture; the media play/pause key is the control.
+/// Other systems: no VPA capture; the media Next Track key is the control.
 #[cfg(not(windows))]
 pub fn sync(_app: &tauri::AppHandle, _enabled: bool) {}

@@ -232,6 +232,10 @@ export const api = {
 	/** Open the release page of the version on offer; the core builds its address. */
 	openReleasePage: () => invoke<void>('open_release_page'),
 
+	/** The `--start`/`--toggle` this launch was opened with, once. Null on a plain launch;
+	 *  the window asks after mounting, when the setup it would start is on screen. */
+	takePendingCliCommand: () => invoke<TrayCommand | null>('take_pending_cli_command'),
+
 	/** Push session and overlay state onto the tray menu, so it cannot describe a state the
 	 *  app has already left. */
 	setTrayState: (

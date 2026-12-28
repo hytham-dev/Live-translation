@@ -26,6 +26,7 @@ it('acknowledges repeated close requests without repeating the shutdown', async 
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -42,6 +43,7 @@ it('asks before stopping a live session, then retains unsaved text on save failu
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onTrayCommand('quit');
@@ -65,6 +67,7 @@ it('keeps a failed save as the core reported it, for the prompt to word', async 
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -86,6 +89,7 @@ it('takes no other answer while one is being carried out', async () => {
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -113,6 +117,7 @@ it('the tray Quit with nothing live claims the close and goes straight to the un
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onTrayCommand('quit');
@@ -131,6 +136,7 @@ it('choosing Quit on the tray explanation quits without marking the explanation 
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -150,6 +156,7 @@ it('Escape on the tray explanation neither hides nor quits, and still owes the e
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -170,6 +177,7 @@ it('a second close request while the session question is up claims the close but
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	});
 	await controller.onCloseRequested();
@@ -192,6 +200,7 @@ it('hands the system-wide keys to the same actions as the window and the tray', 
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	};
 	const controller = createQuitController(actions);
@@ -210,11 +219,31 @@ it('opens the settings from Settings… in the macOS application menu, and nothi
 		toggleOverlayVisible: vi.fn(),
 		togglePause: vi.fn(),
 		toggleSession: vi.fn(),
+		startSession: vi.fn(),
 		openSettings: vi.fn()
 	};
 	const controller = createQuitController(actions);
 	await controller.onTrayCommand('open-settings');
 	expect(actions.openSettings).toHaveBeenCalledTimes(1);
 	expect(actions.stop).not.toHaveBeenCalled();
+	expect(mocks.acknowledgeClose).not.toHaveBeenCalled();
+});
+
+it('hands the command-line flags to start, toggle and stop, and nothing else', async () => {
+	const actions = {
+		stop: vi.fn(),
+		toggleOverlayVisible: vi.fn(),
+		togglePause: vi.fn(),
+		toggleSession: vi.fn(),
+		startSession: vi.fn(),
+		openSettings: vi.fn()
+	};
+	const controller = createQuitController(actions);
+	await controller.onTrayCommand('start-session');
+	await controller.onTrayCommand('toggle-session');
+	await controller.onTrayCommand('stop-session');
+	expect(actions.startSession).toHaveBeenCalledTimes(1);
+	expect(actions.toggleSession).toHaveBeenCalledTimes(1);
+	expect(actions.stop).toHaveBeenCalledTimes(1);
 	expect(mocks.acknowledgeClose).not.toHaveBeenCalled();
 });

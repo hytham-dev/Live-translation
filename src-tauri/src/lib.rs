@@ -12,6 +12,7 @@ mod awake;
 // Compiled in for the tests that keep the handler, the generated permissions and the two
 // capability files in step; `build.rs` reads the same file to generate the permissions.
 mod caption_log;
+mod cli;
 pub mod command_names;
 mod commands;
 mod deepl;
@@ -180,6 +181,16 @@ pub fn run() {
 
     assert_webview_runtime();
 
+    // `--toggle`/`--start`/`--stop` (`cli.rs`). Parsed before the builder so a cold
+    // `--stop` can leave during setup, and a cold `--start`/`--toggle` can pend until the
+    // operator window asks for it.
+    let cli_command = cli::parse(
+        std::env::args_os()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .iter()
+            .map(String::as_str),
+    );
     let builder = tauri::Builder::default();
     // First in the chain, as the plugin requires. A second launch must reach the running
     // instance: two processes would fight over the same capture devices, and the operator
@@ -193,8 +204,13 @@ pub fn run() {
     let builder = if support::app_store_build() {
         builder
     } else {
-        builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            show_operator_window(app);
+        builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            // A command flag is carried out where it stands, window unraised; a plain
+            // relaunch raises the window, as before.
+            match cli::parse(argv.iter().map(String::as_str)) {
+                Some(command) => tray::emit(app, command.tray_command()),
+                None => show_operator_window(app),
+            }
         }))
     };
     let model_cache = whisper::ModelCache::default();
@@ -208,6 +224,7 @@ pub fn run() {
         .manage(echo::EchoGuard::default())
         .manage(update::Updates::default())
         .manage(hotkeys::Hotkeys::default())
+        .manage(cli::PendingCliCommand::new(cli_command))
         // Registers nothing by itself: the opt-in system-wide keys are asked for by
         // `hotkeys::set_global_shortcuts`, and no window is granted the plugin's own commands.
         .plugin(hotkeys::plugin())
@@ -275,6 +292,7 @@ pub fn run() {
             update::skip_update_version,
             update::open_release_page,
             hotkeys::set_global_shortcuts,
+            cli::take_pending_cli_command,
         ])
         .on_window_event(|window, event| {
             match event {
@@ -341,7 +359,14 @@ pub fn run() {
                 _ => {}
             }
         })
-        .setup(|app| {
+        .setup(move |app| {
+            // `--stop` with nothing running: this launch is the first instance (a second
+            // launch forwards to the running one and exits inside the plugin, before
+            // setup), so there is no session to stop and no app was asked for.
+            if cli_command == Some(cli::CliCommand::Stop) {
+                app.handle().exit(0);
+                return Ok(());
+            }
             #[cfg(target_os = "macos")]
             lifecycle::install_app_menu(app)?;
             audio::devices::watch(app.handle().clone());

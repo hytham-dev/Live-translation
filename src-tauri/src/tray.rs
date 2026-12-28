@@ -48,6 +48,9 @@ pub enum TrayCommand {
     /// The headset/media Next Track key (`hotkeys.rs`): start with the configured setup
     /// (translation or captions-only) when idle, stop when running.
     ToggleSession,
+    /// The `--start` command-line flag (`cli.rs`): start with the configured setup when
+    /// idle, do nothing when a session is already running.
+    StartSession,
     StopSession,
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     OpenSettings,

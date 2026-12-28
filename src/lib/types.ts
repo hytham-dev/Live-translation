@@ -582,6 +582,7 @@ export const TRAY_COMMANDS = [
 	'toggle-overlay',
 	'toggle-pause',
 	'toggle-session',
+	'start-session',
 	'stop-session',
 	'open-settings',
 	'quit'

@@ -77,6 +77,7 @@ pub const COMMANDS: &[&str] = &[
     "skip_update_version",
     "open_release_page",
     "set_global_shortcuts",
+    "take_pending_cli_command",
 ];
 
 #[cfg(test)]

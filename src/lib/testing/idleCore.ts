@@ -98,5 +98,7 @@ export const IDLE_CORE: Readonly<Record<string, CommandHandler>> = {
 	set_global_shortcuts: ({ enabled, sessionActive }): GlobalShortcutStatus => ({
 		registered: enabled && sessionActive ? ['toggle-pause', 'toggle-overlay'] : [],
 		failed: []
-	})
+	}),
+	// Opened plainly, with no `--start`/`--toggle` pending.
+	take_pending_cli_command: (): null => null
 };

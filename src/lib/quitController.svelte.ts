@@ -14,6 +14,8 @@ interface QuitActions {
 	/** The headset/media Next Track key: stop when running, start (configured setup,
 	 *  translation or captions-only) when idle. */
 	toggleSession: () => Promise<void>;
+	/** The `--start` flag: start the configured setup when idle, nothing when running. */
+	startSession: () => Promise<void>;
 	/** Settings… (⌘,) in the macOS application menu: opens the settings dialog. */
 	openSettings: () => void;
 }
@@ -155,6 +157,9 @@ class QuitController {
 				return;
 			case 'toggle-session':
 				await this.#actions.toggleSession();
+				return;
+			case 'start-session':
+				await this.#actions.startSession();
 				return;
 			case 'stop-session':
 				await this.#actions.stop();

@@ -18,6 +18,7 @@ export function isTargetLanguage(value: unknown): value is TargetLanguage {
 export function supportsLanguage(provider: Provider, code: TargetLanguage): boolean {
 	return (
 		provider === 'whisper' ||
+		provider === 'lmstudio' ||
 		provider === 'mistral' ||
 		provider === 'gemini-transcribe' ||
 		provider === 'openai-transcribe' ||

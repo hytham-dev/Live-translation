@@ -54,6 +54,132 @@ fn handle_stream_error(
     cancel.cancel();
 }
 
+/// The lowest [`headset_score`] that counts as a headset for the preference.
+pub(crate) const HEADSET_THRESHOLD: u32 = 40;
+
+/// Whether `word` appears in `name` (already lower-cased) as a word of its own, so
+/// "poly" matches a Poly headset but not a Polycom speakerphone, and "focus" never
+/// matches a Focusrite interface.
+fn has_word(name: &str, word: &str) -> bool {
+    name.match_indices(word).any(|(at, _)| {
+        let before = name[..at].chars().next_back();
+        let after = name[at + word.len()..].chars().next();
+        before.is_none_or(|c| !c.is_alphanumeric()) && after.is_none_or(|c| !c.is_alphanumeric())
+    })
+}
+
+/// How strongly a microphone's name reads as a headset, for preferring one over the
+/// system default (which is so often the on-board microphone). Name heuristics only:
+/// cpal exposes no form factor, and a wrong guess costs one toggle in the setup.
+/// 100 says headset outright, 80 a headset brand or model line, 60 a Bluetooth or
+/// DECT endpoint (a microphone arriving that way is a headset or earbuds), 40 a
+/// conference speakerphone. On-board arrays, webcam and virtual microphones score 0
+/// even when a headset brand makes them, as does a plain USB microphone: the
+/// preference is for a headset, not for anything external.
+pub(crate) fn headset_score(name: &str) -> u32 {
+    let name = name.to_lowercase();
+    const NOT_HEADSET: &[&str] = &[
+        "focusrite",
+        "webcam",
+        "camera",
+        "virtual",
+        "voicemeeter",
+        "vb-audio",
+        "krisp",
+        "nvidia broadcast",
+        "microphone array",
+        "internal microphone",
+        "built-in",
+        "built in",
+        "realtek",
+        "conexant",
+        "cirrus",
+        "intel smart sound",
+    ];
+    if NOT_HEADSET.iter().any(|marker| name.contains(marker)) {
+        return 0;
+    }
+    const OUTRIGHT: &[&str] = &[
+        "headset",
+        "hands-free",
+        "hands free",
+        "headphone",
+        "earbud",
+        "airpods",
+        "galaxy buds",
+        "pixel buds",
+    ];
+    if OUTRIGHT.iter().any(|marker| name.contains(marker)) {
+        return 100;
+    }
+    const BRANDS: &[&str] = &[
+        "poly",
+        "plantronics",
+        "voyager",
+        "jabra",
+        "evolve",
+        "yealink",
+        "epos",
+        "arctis",
+        "steelseries",
+        "hyperx",
+        "blackshark",
+        "kraken",
+        "virtuoso",
+        "turtle beach",
+        "bose",
+        "beats",
+        "skullcandy",
+        "logitech zone",
+        "zone wireless",
+        "zone vibe",
+        "sony wh-",
+        "sony wf-",
+        "astro a10",
+        "astro a20",
+        "astro a30",
+        "astro a40",
+        "astro a50",
+        "focus 2",
+        "focus 410",
+        "focus 415",
+        "focus uc",
+    ];
+    if BRANDS.iter().any(|brand| has_word(&name, brand)) {
+        return 80;
+    }
+    if has_word(&name, "bluetooth") || has_word(&name, "dect") {
+        return 60;
+    }
+    if name.contains("speakerphone") {
+        return 40;
+    }
+    0
+}
+
+/// Which microphone System default opens: the best-scoring headset when the
+/// preference is on and one is connected, else the system default itself (or the
+/// first microphone, where the host names a default it does not list). A tie goes
+/// to the system default, then to list order, so the choice is stable.
+fn choose_microphone(scores: &[u32], default_index: Option<usize>, prefer_headset: bool) -> usize {
+    let fallback = default_index.unwrap_or(0);
+    if !prefer_headset {
+        return fallback;
+    }
+    scores
+        .iter()
+        .enumerate()
+        .filter(|(_, score)| **score >= HEADSET_THRESHOLD)
+        .max_by_key(|(index, score)| {
+            (
+                *score,
+                Some(*index) == default_index,
+                std::cmp::Reverse(*index),
+            )
+        })
+        .map_or(fallback, |(index, _)| index)
+}
+
 /// Enumerate available input devices for the operator UI.
 pub fn list_input_devices() -> Result<Vec<AudioDevice>> {
     let host = cpal::default_host();
@@ -73,6 +199,7 @@ pub fn list_input_devices() -> Result<Vec<AudioDevice>> {
             {
                 let is_default = Some(&id) == default_id.as_ref();
                 out.push(AudioDevice {
+                    headset_score: headset_score(&name),
                     id: id.to_string(),
                     name,
                     is_default,
@@ -87,7 +214,10 @@ pub fn list_input_devices() -> Result<Vec<AudioDevice>> {
 /// its id as the host gave it, to tell later whether it has changed. That can differ from the
 /// device opened: a default the host names but does not list (ALSA's virtual `default`) is
 /// replaced by the first microphone it does.
-fn pick_device(name: Option<&str>) -> Result<(cpal::Device, Option<cpal::DeviceId>)> {
+fn pick_device(
+    name: Option<&str>,
+    prefer_headset: bool,
+) -> Result<(cpal::Device, Option<cpal::DeviceId>)> {
     let host = cpal::default_host();
     // With no input at all, macOS still names a default input device, one that cannot be
     // opened ('!obj'); its error would send the operator to the privacy settings. Say what is
@@ -115,15 +245,26 @@ fn pick_device(name: Option<&str>) -> Result<(cpal::Device, Option<cpal::DeviceI
             // apartment (`RPC_E_CHANGED_MODE` / -2147417850) — especially when Bluetooth
             // headphones connect mid-meeting. A concrete device activates `IMMDevice` directly.
             let default_id = current_default_input_id(&host);
-            let index = default_id
-                .as_ref()
-                .and_then(|id| {
-                    inputs
-                        .iter()
-                        .position(|device| device.id().ok().as_ref() == Some(id))
-                })
-                // There is at least one: an empty list was refused above.
-                .unwrap_or(0);
+            let default_index = default_id.as_ref().and_then(|id| {
+                inputs
+                    .iter()
+                    .position(|device| device.id().ok().as_ref() == Some(id))
+            });
+            // The headset preference applies only here, to System default: an
+            // explicitly chosen microphone took the branch above and always wins.
+            // Reopening after a loss comes back through here too, so a headset that
+            // disappears mid-session falls back to the system default on its own.
+            let scores: Vec<u32> = inputs
+                .iter()
+                .map(|device| headset_score(&device.to_string()))
+                .collect();
+            let index = choose_microphone(&scores, default_index, prefer_headset);
+            if Some(index) != default_index {
+                tracing::info!(
+                    microphone = %inputs[index],
+                    "headset preference: opening this instead of the system default"
+                );
+            }
             Ok((inputs.swap_remove(index), default_id))
         }
     }
@@ -167,12 +308,13 @@ impl OpenedMicrophone {
 
 fn open_microphone(
     device_name: Option<&str>,
+    prefer_headset: bool,
     target_rate: u32,
     level_tx: Sender<AudioLevel>,
     chunk_tx: super::sink::AudioSink,
     cancel: &CancellationToken,
 ) -> Result<OpenedMicrophone> {
-    let (device, default_id) = pick_device(device_name)?;
+    let (device, default_id) = pick_device(device_name, prefer_headset)?;
     let config = device
         .default_input_config()
         .context("failed to read default input config")?;
@@ -220,6 +362,7 @@ fn open_microphone(
 )]
 pub fn run_microphone(
     device_name: Option<&str>,
+    prefer_headset: bool,
     target_rate: u32,
     level_tx: Sender<AudioLevel>,
     chunk_tx: super::sink::AudioSink,
@@ -228,6 +371,7 @@ pub fn run_microphone(
     let follow_default = device_name.is_none();
     let mut active = open_microphone(
         device_name,
+        prefer_headset,
         target_rate,
         level_tx.clone(),
         chunk_tx.clone(),
@@ -259,6 +403,7 @@ pub fn run_microphone(
                 tracing::info!("default microphone changed; rebinding capture");
                 match open_microphone(
                     device_name,
+                    prefer_headset,
                     target_rate,
                     level_tx.clone(),
                     chunk_tx.clone(),
@@ -285,6 +430,7 @@ pub fn run_microphone(
         match reopen_with_backoff(cancel, REOPEN_DELAYS, || {
             open_microphone(
                 device_name,
+                prefer_headset,
                 target_rate,
                 level_tx.clone(),
                 chunk_tx.clone(),
@@ -814,6 +960,52 @@ mod tests {
     }
 
     #[test]
+    fn headset_names_score_and_lookalikes_do_not() {
+        for name in [
+            "Headset (Poly Voyager Legend 50 Hands-Free AG Audio)",
+            "Microphone (Poly Focus 415)",
+            "Plantronics BT600",
+            "Jabra Evolve2 65",
+            "Logitech Zone Wireless",
+            "AirPods Pro",
+            "Bluetooth Microphone",
+            "Poly Sync 20 Speakerphone",
+        ] {
+            assert!(headset_score(name) >= HEADSET_THRESHOLD, "{name}");
+        }
+        for name in [
+            "Microphone Array (Realtek(R) Audio)",
+            "Internal Microphone (Cirrus Logic)",
+            "Focusrite USB Audio",
+            "Logitech HD Webcam C920",
+            "Shure MV7",
+            "Polycom Studio",
+            "Voicemeeter Output",
+            "USB Microphone",
+        ] {
+            assert_eq!(headset_score(name), 0, "{name}");
+        }
+        assert!(headset_score("Headset (Poly Voyager)") > headset_score("Bluetooth Microphone"));
+    }
+
+    #[test]
+    fn system_default_prefers_a_headset_only_when_asked() {
+        // On-board default, then a headset: the headset wins only with the preference.
+        assert_eq!(choose_microphone(&[0, 80], Some(0), true), 1);
+        assert_eq!(choose_microphone(&[0, 80], Some(0), false), 0);
+        // No headset connected: the system default, preference or not.
+        assert_eq!(choose_microphone(&[0, 0], Some(1), true), 1);
+        // The default is already the headset: a second, weaker one does not take over.
+        assert_eq!(choose_microphone(&[60, 80], Some(1), true), 1);
+        // A stronger headset beats a weaker default headset; ties keep list order.
+        assert_eq!(choose_microphone(&[100, 60], Some(1), true), 0);
+        assert_eq!(choose_microphone(&[80, 80], Some(0), true), 0);
+        assert_eq!(choose_microphone(&[80, 80], None, true), 0);
+        // A default the host names but does not list falls back to the first device.
+        assert_eq!(choose_microphone(&[0, 0], None, true), 0);
+    }
+
+    #[test]
     fn downmix_averages_every_channel_of_a_frame() {
         let quad = [i16::MIN, 0, 0, 0, i16::MAX, i16::MAX, i16::MAX, i16::MAX];
         assert_eq!(mono_of(&quad, 4), [-0.25, 1.0 - 2f32.powi(-15)]);
@@ -827,7 +1019,7 @@ mod tests {
     fn default_microphone_config_never_fails_with_rpc_e_changed_mode_on_sta_thread() {
         std::thread::spawn(|| {
             let _ = wasapi::initialize_sta();
-            match pick_device(None) {
+            match pick_device(None, false) {
                 Ok((device, _)) => {
                     if let Err(err) = device.default_input_config() {
                         let msg = err.to_string();

@@ -40,9 +40,11 @@ export const IDLE_CORE: Readonly<Record<string, CommandHandler>> = {
 	whisper_cpu_support: (): WhisperCpuSupport => ({ supported: true, missing: [] }),
 	whisper_models: (): WhisperModelInfo[] => [],
 	list_microphones: (): AudioDevice[] => [
-		{ id: 'mic-1', name: 'Lectern microphone', isDefault: true }
+		{ id: 'mic-1', name: 'Lectern microphone', isDefault: true, headsetScore: 0 }
 	],
-	list_outputs: (): AudioDevice[] => [{ id: 'render-1', name: 'Room speakers', isDefault: true }],
+	list_outputs: (): AudioDevice[] => [
+		{ id: 'render-1', name: 'Room speakers', isDefault: true, headsetScore: 0 }
+	],
 	list_applications: (): ApplicationList => ({ supported: true, applications: [] }),
 	has_api_key: () => false,
 	ondevice_readiness: (): OnDeviceReadiness => ({
@@ -98,5 +100,7 @@ export const IDLE_CORE: Readonly<Record<string, CommandHandler>> = {
 	set_global_shortcuts: ({ enabled, sessionActive }): GlobalShortcutStatus => ({
 		registered: enabled && sessionActive ? ['toggle-pause', 'toggle-overlay'] : [],
 		failed: []
-	})
+	}),
+	// Opened plainly, with no `--start`/`--toggle` pending.
+	take_pending_cli_command: (): null => null
 };

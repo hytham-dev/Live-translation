@@ -256,6 +256,7 @@ pub async fn start_audio_test(
     manager: State<'_, SessionManager>,
     source: AudioSource,
     mic_device: Option<String>,
+    prefer_headset_mic: Option<bool>,
     system_device_id: Option<String>,
     system_capture: Option<crate::audio::applications::SystemCapture>,
 ) -> Result<(), AppError> {
@@ -264,6 +265,8 @@ pub async fn start_audio_test(
             &app,
             source,
             mic_device,
+            // Absent from an older front-end means the preference's default: on.
+            prefer_headset_mic.unwrap_or(true),
             system_device_id,
             system_capture.unwrap_or_default(),
         )

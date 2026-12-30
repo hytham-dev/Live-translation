@@ -13,6 +13,7 @@ import { get } from 'svelte/store';
 
 import type { CloseChoice } from './document';
 import { exportFormat, savableFormat } from './exportFormat';
+import { captionLog } from './captionLog';
 import { sessionHistory } from './history';
 import { endTranscriptSession, isRunning, markers, transcript, transcriptDirty } from './stores';
 import { saveTranscriptDocument } from './saveDocument';
@@ -109,7 +110,7 @@ export async function resolveClose(choice: Exclude<CloseChoice, 'cancel'>): Prom
 		// The spool only ever held the text now being thrown away.
 		await recovery.clear().catch(() => {});
 	}
-	await sessionHistory.flush();
+	await Promise.all([sessionHistory.flush(), captionLog.finish()]);
 	await api.confirmClose();
 	return true;
 }

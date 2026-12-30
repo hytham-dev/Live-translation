@@ -25,7 +25,8 @@ export function glossaryEngineLimit(provider: Provider): number | null {
 		provider === 'gemini' ||
 		provider === 'mistral' ||
 		provider === 'openai-transcribe' ||
-		provider === 'qwen'
+		provider === 'qwen' ||
+		provider === 'lmstudio'
 	)
 		return SHORT_LIST_TERMS;
 	return null;

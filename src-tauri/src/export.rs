@@ -40,19 +40,9 @@ fn format_filter(filename: &str) -> Option<(&'static str, &str)> {
     Some((label, extension))
 }
 
-/// The folder the last successful export went to, from the preference file, when it still
-/// exists. A missing, unreadable or malformed preference is no preference.
-#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
-fn remembered_directory(preference: &Path) -> Option<std::path::PathBuf> {
-    let bytes = std::fs::read(preference).ok()?;
-    serde_json::from_slice::<std::path::PathBuf>(&bytes)
-        .ok()
-        .filter(|dir| dir.is_dir())
-}
-
 /// The preference file in the app's data folder, if it has one.
 #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
-fn directory_preference(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+pub(crate) fn directory_preference(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
     use tauri::Manager;
     app.path()
         .app_local_data_dir()
@@ -312,6 +302,23 @@ pub fn save(
         crate::errors::id::TRANSCRIPT_WRITE,
         "native transcript export requires Windows, macOS or Linux",
     ))
+}
+
+/// The folder the last successful export went to, from the preference file, when it still
+/// exists. A missing, unreadable or malformed preference is no preference.
+#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
+pub(crate) fn remembered_directory(preference: &Path) -> Option<std::path::PathBuf> {
+    let bytes = std::fs::read(preference).ok()?;
+    serde_json::from_slice::<std::path::PathBuf>(&bytes)
+        .ok()
+        .filter(|dir| dir.is_dir())
+}
+
+/// The folder the last successful export went to, when one is remembered and still exists.
+/// The captions log shares it, so both land where the operator already looks.
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+pub(crate) fn remembered_export_directory(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    directory_preference(app).and_then(|preference| remembered_directory(&preference))
 }
 
 #[cfg(test)]

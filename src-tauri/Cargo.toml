@@ -61,7 +61,7 @@ whisper-rs = { version = "=0.16.0", default-features = false, features = ["traci
 whisper-rs-sys = "=0.15.0"
 # The same 0.13 Tauri already compiles. SChannel like the WebSockets, and `system-proxy` so
 # model downloads follow the Windows proxy setting that university networks often require.
-reqwest = { version = "0.13", default-features = false, features = ["native-tls", "system-proxy"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "system-proxy", "stream"] }
 sha2 = "0.11"
 fs4 = "1.1.1"
 tempfile = "3"
@@ -159,6 +159,9 @@ windows-sys = { version = "0.61", features = [
   "Win32_System_JobObjects",
   "Win32_System_Power",
   "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input",
+  "Win32_Graphics_Gdi",
+  "Win32_Devices_HumanInterfaceDevice",
   "Win32_UI_Shell",
   "Win32_System_Com",
   "Win32_Storage_Packaging_Appx",

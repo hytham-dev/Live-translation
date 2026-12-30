@@ -53,6 +53,17 @@ with the system audio. The comparison is made on the words, so a microphone that
 badly, in a noisy room or at a low volume, can still let a copy through. With headphones, leave
 the setting off.
 
+## Prefer a headset microphone
+
+With **System default** chosen as the microphone device, **Prefer a headset microphone**
+(on by default, under the microphone picker in *Where the audio comes from*) opens a
+connected headset — a Poly or Jabra, a Bluetooth hands-free endpoint, earbuds — instead of
+the on-board microphone the system default so often is. The setup names the headset it
+will use. A microphone you pick yourself always wins over the preference, and turning the
+switch off restores the plain system default. If the headset disconnects mid-session,
+capture falls back to the system default on its own. The recognition is by device name,
+so a headset with an unusual name may be missed: pick it explicitly in the picker then.
+
 ## Pause
 
 **Pause** (beside Stop, or Ctrl+Shift+P) holds the session, clock and transcript together during a
@@ -223,8 +234,17 @@ system-wide keys:
 | Ctrl+Alt+Shift+P | ⌃⌥⇧P | Pause / resume captions |
 | Ctrl+Alt+Shift+O | ⌃⌥⇧O | Show / hide the overlay |
 
-- **No Start or Stop key.** A stray press must not start a billable session or end a meeting's
-  transcript.
+- **No Start or Stop key among these combinations.** A stray press must not start a billable
+  session or end a meeting's transcript. The one exception is its own opt-in below.
+- **Headset Next Track (off by default).** *Headset Next Track starts and stops* takes the
+  media Next Track key while the switch is on — media apps will not get it — and a press stops
+  the running session, or starts whichever mode is selected in the window (translation or
+  captions only) when stopped, through the same start path as the Start button, consent and
+  readiness checks included. The headset's voice-assistant button rides the same switch on
+  Windows, best effort: most Bluetooth headsets send it as HFP `AT+BVRA`, which Windows'
+  hands-free stack consumes with no way for apps to see it; headsets or dongles that report
+  the HID Voice Command usage instead are heard and toggle the same way. When neither
+  arrives, Next Track is the default control.
 - **Held only while a session is running or paused.** An idle app holds no system-wide key,
   so another application can have the combination; the keys are released on Stop, when the
   switch goes off and when the app quits.
@@ -243,6 +263,34 @@ system-wide keys:
   works, the window's own shortcuts still work, and the Settings row says which combination
   could not be registered, in a status region. On a Mac the system may accept a combination
   another app also uses, so a clash is not always reported there.
+
+### Command-line start, stop and toggle
+
+The executable takes one of `--start`, `--stop` or `--toggle`, for scripts, Stream Deck
+buttons, AutoHotkey and the like. They act on the running app without raising its window,
+through the same start path as the Start button — the setup selected in the window
+(translation or captions only), consent and readiness checks included:
+
+| Flag | App running | App not running |
+| --- | --- | --- |
+| `--start` | Starts the selected setup; a session already running is left alone | Opens the app and starts once it is ready |
+| `--toggle` | Stops a running session, starts the selected setup when idle | Opens the app and starts once it is ready |
+| `--stop` | Stops the running session; idle is a no-op | Exits at once; nothing opens |
+
+A plain launch with no flag still just raises the window. In PowerShell, with the
+`setup.exe` (per-user) install:
+
+```powershell
+& "$env:LOCALAPPDATA\Live Translation\live-translation.exe" --toggle
+& "$env:LOCALAPPDATA\Live Translation\live-translation.exe" --start
+& "$env:LOCALAPPDATA\Live Translation\live-translation.exe" --stop
+```
+
+The MSI installs under `C:\Program Files\Live Translation\live-translation.exe` instead;
+if in doubt, `(Get-Process live-translation).Path` while the app runs says where yours is.
+The command returns as soon as the flag is handed over — starting itself takes as long as
+the Start button does, and a start the setup cannot make (no model installed, a consent
+question unanswered) is reported in the window, not to the shell.
 
 ## Markers and find in the transcript
 

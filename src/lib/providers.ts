@@ -15,15 +15,18 @@ export function providerCanTranslate(provider: Provider): boolean {
 		provider === 'openai' ||
 		provider === 'deepl' ||
 		provider === 'qwen' ||
-		provider === 'whisper-translate'
+		provider === 'whisper-translate' ||
+		provider === 'lmstudio'
 	);
 }
 
 /** Whether the engine is local Whisper, for subtitles or for translation into English: one
  *  pipeline, so one model choice, download, processor check, pending-audio backlog and quit
  *  prompt. Mirrors `Provider::is_local_whisper`. */
-export function isLocalWhisper(provider: Provider): provider is 'whisper' | 'whisper-translate' {
-	return provider === 'whisper' || provider === 'whisper-translate';
+export function isLocalWhisper(
+	provider: Provider
+): provider is 'whisper' | 'whisper-translate' | 'lmstudio' {
+	return provider === 'whisper' || provider === 'whisper-translate' || provider === 'lmstudio';
 }
 
 /** Whether an API key must be saved before a session can start. Local Whisper and the
@@ -40,6 +43,7 @@ export function providerKeyName(provider: Provider): string {
 	if (provider === 'mistral') return 'Mistral';
 	if (provider === 'deepl') return 'DeepL';
 	if (provider === 'qwen') return 'Qwen';
+	if (provider === 'lmstudio') return 'LM Studio';
 	return 'Gemini';
 }
 
@@ -233,6 +237,14 @@ export const PROVIDER_META: Record<Provider, ProviderMeta> = {
 		hourlyEstimate: 0.41,
 		perStream: true,
 		keyUrl: 'https://modelstudio.console.alibabacloud.com/ap-southeast-1/?tab=model#/api-key'
+	},
+	lmstudio: {
+		id: 'lmstudio',
+		modelId: '',
+		hourlyRate: null,
+		hourlyEstimate: 0,
+		perStream: false,
+		keyUrl: null
 	},
 	ondevice: {
 		id: 'ondevice',

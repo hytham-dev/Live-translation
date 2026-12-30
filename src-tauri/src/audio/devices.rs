@@ -153,6 +153,7 @@ pub fn list_outputs() -> anyhow::Result<Vec<AudioDevice>> {
         if let Ok(id) = device.id() {
             out.push(AudioDevice {
                 is_default: Some(&id) == default_id.as_ref(),
+                headset_score: 0,
                 id: id.to_string(),
                 name: device.to_string(),
             });
@@ -263,6 +264,7 @@ pub fn list_outputs() -> anyhow::Result<Vec<AudioDevice>> {
         {
             out.push(AudioDevice {
                 is_default: Some(&id) == default_id.as_ref(),
+                headset_score: 0,
                 id: id.to_string(),
                 name: device.to_string(),
             });
@@ -346,6 +348,7 @@ fn enumerate_outputs() -> anyhow::Result<Vec<AudioDevice>> {
         let id = device.get_id()?;
         devices.push(AudioDevice {
             is_default: Some(&id) == default_id.as_ref(),
+            headset_score: 0,
             id,
             name: device.get_friendlyname()?,
         });

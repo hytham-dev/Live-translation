@@ -41,6 +41,8 @@ below for each version's notes and Store handoff, and the
 - [Caption layout](caption-layout.md): overlay placement, reading modes and filler-word lists.
 - [Captions in Zoom](zoom-captions.md): sharing one caption language with a Zoom meeting's
   caption bar.
+- [LM Studio translation](lmstudio.md): local Whisper transcription with translation by a
+  model in LM Studio, lifting Whisper's English-only limit.
 - [Qwen LiveTranslate](qwen-livetranslate.md): setting up an Alibaba Cloud Model Studio API key
   (Singapore region) for 60 languages.
 - [Transcript export](transcript-export.md) and [optional history](transcript-history.md).

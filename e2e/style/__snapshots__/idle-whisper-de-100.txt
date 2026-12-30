@@ -72,6 +72,10 @@ aside.rail › section.rail-section:nth(2) › label.ui-field › span { display
 aside.rail › section.rail-section:nth(2) › label.ui-field › span.ui-select { display: flex; position: relative; width: 100%; min-width: 0px }
 aside.rail › section.rail-section:nth(2) › label.ui-field › span.ui-select › select "Mikrofongerät" { white-space: preserve nowrap; display: block; width: 100%; min-width: 0px; padding: 8px 32px 8px 12px; border: 1px solid #262b33; border-radius: 4px; background-color: #111419 }
 aside.rail › section.rail-section:nth(2) › label.ui-field › span.ui-select › svg { color: #8b93a1; display: block; position: absolute; width: 12px; height: 12px; transform: translate(0px, -50%) }
+aside.rail › section.rail-section:nth(2) › label.ui-pref { font-size: 12px; line-height: 1.5; text-wrap-style: pretty; color: #c3c9d2; display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 8px }
+aside.rail › section.rail-section:nth(2) › label.ui-pref › input[type=checkbox] "Headset-Mikrofon bevorzugen" { color: #ffffff; display: block; margin: 3.2px 3px 3px 4px }
+aside.rail › section.rail-section:nth(2) › label.ui-pref › span { display: block }
+aside.rail › section.rail-section:nth(2) › label.ui-pref › span › small { color: #8b93a1; display: block; margin: 4px 0px 0px }
 aside.rail › section.rail-section:nth(2) › button.ui-tool "Geräte aktualisieren" { font-size: 12px; font-weight: 500; line-height: 1; text-align: center; color: #c3c9d2; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0px; max-width: 100%; padding: 8px 12px; border: 1px solid #262b33; border-radius: 4px; background-color: #191d23 }
 aside.rail › section.rail-section:nth(2) › div.meters { display: flex; flex-direction: column; gap: 8px; margin: 8px 0px 0px }
 aside.rail › section.rail-section:nth(2) › div.meters › div.meter { display: grid; align-items: center; grid-template-columns: 116px 1fr; gap: 8px }

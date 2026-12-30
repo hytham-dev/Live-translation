@@ -11,7 +11,7 @@
 	} from './stores';
 	import { overlayContext } from './operatorContext';
 	import type { CaptionLayout } from './captionLayout';
-	import { HOLD_SECONDS_MAX, HOLD_SECONDS_MIN } from './reading';
+	import { DEFAULT_HOLD_SECONDS, HOLD_NEVER, HOLD_SECONDS_MAX, HOLD_SECONDS_MIN } from './reading';
 	import { OVERLAY_WIDTH_MAX, OVERLAY_WIDTH_MIN } from './appearance';
 	import Field from './ui/Field.svelte';
 	import Select from './ui/Select.svelte';
@@ -19,6 +19,14 @@
 	import Preference from './ui/Preference.svelte';
 	import FillerWordList from './FillerWordList.svelte';
 	const overlay = overlayContext();
+	// The seconds to return to when "until replaced" is switched off: the last timed hold
+	// this panel saw, or the default when it opened already set to never expire.
+	let timedHold = $state(
+		$overlayHoldSeconds === HOLD_NEVER ? DEFAULT_HOLD_SECONDS : $overlayHoldSeconds
+	);
+	$effect(() => {
+		if ($overlayHoldSeconds !== HOLD_NEVER) timedHold = $overlayHoldSeconds;
+	});
 </script>
 
 <div class="reading">
@@ -45,12 +53,18 @@
 		/>{/if}
 	<Stepper
 		label={$t.usability.hold}
-		value={$overlayHoldSeconds}
+		value={$overlayHoldSeconds === HOLD_NEVER ? timedHold : $overlayHoldSeconds}
 		min={HOLD_SECONDS_MIN}
 		max={HOLD_SECONDS_MAX}
 		unit="s"
-		disabled={$overlayCaptionLayout === 'stable'}
+		disabled={$overlayCaptionLayout === 'stable' || $overlayHoldSeconds === HOLD_NEVER}
 		onchange={overlay.setHoldSeconds}
+	/>
+	<Preference
+		label={$t.usability.holdNever}
+		checked={$overlayHoldSeconds === HOLD_NEVER}
+		disabled={$overlayCaptionLayout === 'stable'}
+		onchange={(keep) => overlay.setHoldSeconds(keep ? HOLD_NEVER : timedHold)}
 	/>
 	<p>{$t.usability.holdHint}</p>
 	<Field label={$t.usability.pace}>

@@ -56,6 +56,7 @@ pub const COMMANDS: &[&str] = &[
     "delete_history",
     "delete_histories",
     "rename_history",
+    "append_caption_log",
     "ack_close",
     "set_close_guard",
     "set_close_to_tray",
@@ -76,6 +77,7 @@ pub const COMMANDS: &[&str] = &[
     "skip_update_version",
     "open_release_page",
     "set_global_shortcuts",
+    "take_pending_cli_command",
 ];
 
 #[cfg(test)]

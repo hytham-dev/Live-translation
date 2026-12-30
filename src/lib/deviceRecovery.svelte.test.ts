@@ -15,8 +15,12 @@ vi.mock('./tauri', () => ({
 			startSession: native.startSession,
 			stopSession: native.stopSession,
 			startAudioTest: native.startAudioTest,
-			listMicrophones: vi.fn().mockResolvedValue([{ id: 'mic-1', name: 'Mic', isDefault: true }]),
-			listOutputs: vi.fn().mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true }]),
+			listMicrophones: vi
+				.fn()
+				.mockResolvedValue([{ id: 'mic-1', name: 'Mic', isDefault: true, headsetScore: 0 }]),
+			listOutputs: vi
+				.fn()
+				.mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true, headsetScore: 0 }]),
 			listApplications: vi.fn().mockResolvedValue({ supported: true, applications: [] }),
 			onDeviceReadiness: vi.fn().mockResolvedValue({ ready: true }),
 			readRecovery: vi.fn().mockResolvedValue(null)

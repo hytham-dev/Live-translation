@@ -17,7 +17,11 @@ export const DEFAULT_HOLD_SECONDS = 4;
 /** The range the reading pause is kept in, and the range its stepper offers. */
 export const HOLD_SECONDS_MIN = 2;
 export const HOLD_SECONDS_MAX = 30;
+/** A hold of zero: finished captions never expire on a timer; they stay until the next
+ *  turn replaces them or the session stops. */
+export const HOLD_NEVER = 0;
 export function holdSeconds(value: unknown): number {
+	if (value === HOLD_NEVER) return HOLD_NEVER;
 	return typeof value === 'number' && Number.isFinite(value)
 		? Math.max(HOLD_SECONDS_MIN, Math.min(HOLD_SECONDS_MAX, Math.round(value)))
 		: DEFAULT_HOLD_SECONDS;

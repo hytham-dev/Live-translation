@@ -216,7 +216,8 @@ See [accessibility](accessibility.md#release-checklist-manual-on-windows) and th
 ## Reading pace and preview
 
 Fit window and Compact keep finished captions for a configurable **2–30 seconds** (default
-4 seconds). This is a per-source reading pause after its latest completed caption, not a
+4 seconds), or until replaced when **Keep finished captions until replaced** is on in
+Settings → Captions. This is a per-source reading pause after its latest completed caption, not a
 minimum display time that delays new speech. Unfinished, stalled text still expires after
 3 seconds. Stable reading keeps its session-long context, bounded as described above.
 

@@ -69,7 +69,11 @@ it('validates remembered device ids against the current hardware', () => {
 		])
 	);
 	expect(
-		validateDevices(p.options, [], [{ id: 'present', name: 'Speakers', isDefault: true }])
+		validateDevices(
+			p.options,
+			[],
+			[{ id: 'present', name: 'Speakers', isDefault: true, headsetScore: 0 }]
+		)
 	).toMatchObject({ micDeviceId: null, systemDeviceId: 'present' });
 });
 it('keeps a profile’s names and terms for Voxtral, cleaned as the core expects them', () => {

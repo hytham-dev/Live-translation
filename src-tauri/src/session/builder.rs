@@ -183,13 +183,31 @@ impl SessionBuilder<'_> {
         };
         spawn_producer(self.app, session, slot, sink)?;
         let model = slot.model.clone().context("Whisper model was not loaded")?;
+        // LM Studio translation rides the same pipeline: Whisper transcribes, and the
+        // translation task turns each line into the caption language. It drains on
+        // the source's token, so Stop captions the last lines before it ends.
+        let translator = if slot.engine == Provider::LmStudio {
+            let (translator, task) = crate::lmstudio::spawn(
+                self.app.clone(),
+                crate::lmstudio::config_from(&session.options, slot.origin),
+                crate::glossary::for_engine(slot.engine, &session.options.glossary),
+                cancel.clone(),
+            );
+            slot.clients.push(task);
+            Some(translator)
+        } else {
+            None
+        };
         slot.clients
             .push(tauri::async_runtime::spawn(whisper::run(LocalSession {
                 app: self.app.clone(),
                 model,
+                engine: slot.engine,
                 language: session.options.spoken_language.clone(),
-                // The only difference between the two Whisper providers.
-                translate: slot.engine.can_translate(),
+                // Whisper's own translate task, into English: only that provider.
+                // LM Studio translation transcribes first and translates the text.
+                translate: slot.engine == Provider::WhisperTranslate,
+                translator,
                 glossary: session.options.glossary.clone(),
                 origin: slot.origin,
                 input,

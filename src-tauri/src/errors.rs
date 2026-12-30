@@ -88,6 +88,15 @@ pub mod id {
     /// refused when saved and a session refused at Start, before any request is made. Raised
     /// without a detail: the sentence is complete, and the detail would not be translated.
     pub const DEEPL_PAID_PLAN: &str = "error.deeplPaidPlan";
+    /// Nothing answered at the LM Studio base URL: the server is not started, or the
+    /// address is wrong.
+    pub const LMSTUDIO_UNREACHABLE: &str = "error.lmstudioUnreachable";
+    /// The server answered but does not have the configured model loaded.
+    pub const LMSTUDIO_MODEL: &str = "error.lmstudioModel";
+    /// The server took too long over one caption line.
+    pub const LMSTUDIO_TIMEOUT: &str = "error.lmstudioTimeout";
+    /// The server refused a translation request for another reason.
+    pub const LMSTUDIO_REQUEST: &str = "error.lmstudioRequest";
     /// The bundled demonstration could not be prepared or inspected.
     pub const DEMO_UNAVAILABLE: &str = "error.demoUnavailable";
     /// A session could not be started — bad options, no key, no device.
@@ -117,6 +126,8 @@ pub mod id {
     /// all three, unlike the spool's: the History tab puts its own sentence in front of it, and
     /// the detail names the file and the reason.
     pub const HISTORY_STORAGE: &str = "error.historyStorage";
+    /// The auto-saved plain-text captions log could not be appended.
+    pub const CAPTION_LOG_STORAGE: &str = "error.captionLogStorage";
     /// Windows would not open the support page in the default browser.
     pub const OPEN_LINK: &str = "error.openLink";
     /// A blocking task panicked or was cancelled. Nothing the operator did.

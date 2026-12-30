@@ -74,6 +74,8 @@ pub(super) fn report_source_failure(
 #[derive(Clone)]
 pub(super) struct CaptureTarget {
     pub(super) mic_name: Option<String>,
+    /// With System default, prefer a connected headset; ignored for a chosen device.
+    pub(super) prefer_headset_mic: bool,
     pub(super) system_id: Option<String>,
     pub(super) system_capture: SystemCapture,
 }
@@ -85,6 +87,7 @@ impl CaptureTarget {
                 .mic_device_id
                 .clone()
                 .or(options.mic_device_name.clone()),
+            prefer_headset_mic: options.prefer_headset_mic,
             system_id: options.system_device_id.clone(),
             system_capture: options.system_capture.clone(),
         }
@@ -102,6 +105,7 @@ impl CaptureTarget {
         match origin {
             Origin::Microphone => run_microphone(
                 self.mic_name.as_deref(),
+                self.prefer_headset_mic,
                 target_rate,
                 level_tx,
                 audio_tx,

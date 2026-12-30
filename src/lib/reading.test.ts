@@ -58,6 +58,10 @@ it('keeps defaults and validates persisted reading preferences', () => {
 	expect(loadHoldSeconds()).toBe(4);
 	localStorage.setItem('overlay.holdSeconds', '999');
 	expect(loadHoldSeconds()).toBe(30);
+	localStorage.setItem('overlay.holdSeconds', '0');
+	expect(loadHoldSeconds()).toBe(0);
+	localStorage.setItem('overlay.holdSeconds', '-5');
+	expect(loadHoldSeconds()).toBe(2);
 	localStorage.setItem('overlay.pace', 'steady');
 	expect(loadPace()).toBe('steady');
 });

@@ -143,7 +143,7 @@ impl ProviderSettings {
                 glossary: Vec::new(),
             },
             Provider::OnDevice => Self::OnDevice,
-            Provider::Whisper | Provider::WhisperTranslate => Self::Whisper,
+            Provider::Whisper | Provider::WhisperTranslate | Provider::LmStudio => Self::Whisper,
         })
     }
 

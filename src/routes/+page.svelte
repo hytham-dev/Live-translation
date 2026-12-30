@@ -44,7 +44,7 @@
 	import { provideOperatorContext } from '#lib/operatorContext.js';
 	import { createLaunchController } from '#lib/launchController.svelte.js';
 	import { shortcut } from '#lib/shortcuts.js';
-	import { on, isTauri } from '#lib/tauri.js';
+	import { api, on, isTauri } from '#lib/tauri.js';
 	import { listenAll } from '#lib/coreEvents.js';
 	import { describeError } from '#lib/errors.js';
 	import {
@@ -82,8 +82,22 @@
 	onDestroy(followTheme());
 	const session = createSessionController();
 	const overlay = createOverlayController();
+	// The media-key toggle starts through the launch controller, created below.
+	let launchStart: (() => Promise<void>) | null = null;
 	const quit = createQuitController({
-		stop: () => session.stop(),
+		// `--stop` and the tray entry alike: nothing running (or starting) is a no-op,
+		// not a stop call into an idle core.
+		stop: async () => {
+			if ($isRunning || $sessionBusy) await session.stop();
+		},
+		toggleSession: async () => {
+			if ($isRunning) await session.stop();
+			else if (launchStart) await launchStart();
+		},
+		// `--start`: already running is the state asked for, so it is left alone.
+		startSession: async () => {
+			if (!$isRunning && launchStart) await launchStart();
+		},
 		toggleOverlayVisible: () => overlay.toggleOverlayVisible(),
 		// The system-wide Pause key, under the same conditions as the window's own.
 		togglePause: async () => {
@@ -144,6 +158,7 @@
 		applicationReady: (selected) => preflight.applicationReady(selected),
 		launching: () => device.clear()
 	});
+	launchStart = () => launch.start();
 	const rehearsalRunning = $derived(launch.rehearsalRunning);
 
 	// A cloud source that ended mid-session, continued with offline Whisper in the same run
@@ -256,6 +271,20 @@
 			// layout last had it, once the core has made sure it is on a display at all.
 			on.displaysChanged((layout) => void overlay.handleDisplaysChanged(layout))
 		]);
+
+		// A `--start`/`--toggle` this launch was opened with (`cli.rs`), acted on once the
+		// listeners above are in place. Readiness answers (model list, processor, stored
+		// key) land over the first moments, so a start waits for Start to become possible
+		// rather than hitting a blocker that was only "not asked yet"; if it never does,
+		// the command still goes through the launch path, which says why where it can.
+		void events.ready.then(async (listening) => {
+			if (!listening) return;
+			const command = await api.takePendingCliCommand().catch(() => null);
+			if (!command) return;
+			for (let waited = 0; waited < 15_000 && !launch.canStart && !$isRunning; waited += 250)
+				await new Promise((resolve) => setTimeout(resolve, 250));
+			await quit.onTrayCommand(command);
+		});
 
 		return () => {
 			preflight.dispose();

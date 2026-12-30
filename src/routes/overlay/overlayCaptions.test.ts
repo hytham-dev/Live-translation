@@ -75,6 +75,21 @@ describe('overlay captions', () => {
 		c.dispose();
 	});
 
+	it('never expires a finished caption when the hold is zero, but a stalled interim still clears', () => {
+		const c = createOverlayCaptions({ ...fit, hold: 0 });
+		c.push(caption('system', 1, 'Final.'));
+		c.push(caption('microphone', 1, 'Stalled', false));
+		vi.advanceTimersByTime(3000);
+		expect(c.lines.map((line) => line.origin)).toEqual(['system']);
+		vi.advanceTimersByTime(600_000);
+		expect(c.lines.map((line) => line.text)).toEqual(['Final.']);
+		// Turning a timed hold back on rearms expiry for the line still on screen.
+		c.setHold(4);
+		vi.advanceTimersByTime(4000);
+		expect(c.lines).toEqual([]);
+		c.dispose();
+	});
+
 	it('rearms every expiry when the hold changes', () => {
 		const c = createOverlayCaptions(fit);
 		c.push(caption('system', 1, 'Final.'));

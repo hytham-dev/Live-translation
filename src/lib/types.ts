@@ -44,7 +44,8 @@ export const PROVIDERS = [
 	'qwen',
 	'ondevice',
 	'whisper',
-	'whisper-translate'
+	'whisper-translate',
+	'lmstudio'
 ] as const;
 export type Provider = (typeof PROVIDERS)[number];
 /** The local engine's models: Whisper's four, then Cohere Transcribe 2's two, which the Cohere
@@ -288,6 +289,10 @@ export interface StartOptions {
 	 *  captioned with (`echo.rs`). Absent means off. */
 	dropMicEcho?: boolean;
 	spokenLanguage?: string | null;
+	/** With System default as the microphone, prefer a connected headset over the
+	 *  on-board microphone. Absent means on; an explicitly chosen device always wins.
+	 *  Keep in sync with `StartOptions` in types.rs. */
+	preferHeadsetMic?: boolean;
 	/** Input device name for the microphone; null = system default. */
 	micDeviceName?: string | null;
 	micDeviceId?: string | null;
@@ -310,6 +315,12 @@ export interface StartOptions {
 	 *  Absent or empty means none. Within the limits in `glossary.ts`, which the core checks
 	 *  again at Start. */
 	glossary?: string[];
+	/** LM Studio engine: the OpenAI-compatible base URL. Absent means LM Studio's
+	 *  own local server. Keep in sync with `StartOptions` in types.rs. */
+	lmstudioBaseUrl?: string;
+	/** LM Studio engine: the model id to ask for. Absent or empty means whichever
+	 *  model the server has loaded. */
+	lmstudioModel?: string;
 }
 
 /** Continue one source of the running session with another engine, from the fallback banner
@@ -413,6 +424,9 @@ export interface AudioDevice {
 	id: string;
 	name: string;
 	isDefault: boolean;
+	/** How strongly the name reads as a headset microphone, scored in the core
+	 *  (`headset_score`); 0 for outputs and non-headsets. 40 and up counts. */
+	headsetScore: number;
 }
 
 /** Live overlay appearance/behaviour, pushed from the operator window to the overlay. */
@@ -574,6 +588,8 @@ export interface UpdateStatus {
 export const TRAY_COMMANDS = [
 	'toggle-overlay',
 	'toggle-pause',
+	'toggle-session',
+	'start-session',
 	'stop-session',
 	'open-settings',
 	'quit'
@@ -583,7 +599,7 @@ export type TrayCommand = (typeof TRAY_COMMANDS)[number];
 /** The opt-in system-wide keys: Pause / resume and Show / hide overlay, never Start or Stop.
  *  A press arrives as the `tray-command` of the same name. Mirrors `GlobalShortcut` in
  *  `src-tauri/src/hotkeys.rs`. */
-export const GLOBAL_SHORTCUTS = ['toggle-pause', 'toggle-overlay'] as const;
+export const GLOBAL_SHORTCUTS = ['toggle-pause', 'toggle-overlay', 'media-track-next'] as const;
 export type GlobalShortcut = (typeof GLOBAL_SHORTCUTS)[number];
 
 /** What `set_global_shortcuts` answers: the keys held now, and the ones the system refused

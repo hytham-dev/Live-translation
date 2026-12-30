@@ -19,3 +19,21 @@ export function validateDevices(
 				: null
 	};
 }
+
+/** The headset System default would open with the preference on, mirroring the core's
+ *  `choose_microphone`: the best `headsetScore` at or over the threshold, a tie going
+ *  to the system default, then to list order. Null when none is connected. */
+export function preferredHeadset(microphones: AudioDevice[]): AudioDevice | null {
+	let best: AudioDevice | null = null;
+	for (const device of microphones) {
+		if (device.headsetScore < 40) continue;
+		if (
+			!best ||
+			device.headsetScore > best.headsetScore ||
+			(device.headsetScore === best.headsetScore && device.isDefault && !best.isDefault)
+		) {
+			best = device;
+		}
+	}
+	return best;
+}

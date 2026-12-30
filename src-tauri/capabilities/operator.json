@@ -44,6 +44,7 @@
     "allow-delete-history",
     "allow-delete-histories",
  "allow-rename-history",
+    "allow-append-caption-log",
     "allow-ack-close",
     "allow-set-close-guard",
     "allow-set-close-to-tray",
@@ -63,6 +64,7 @@
     "allow-set-update-checks",
     "allow-skip-update-version",
     "allow-open-release-page",
-    "allow-set-global-shortcuts"
+    "allow-set-global-shortcuts",
+    "allow-take-pending-cli-command"
   ]
 }

@@ -483,7 +483,7 @@ impl TargetLanguage {
                 self,
                 Self::En
             ),
-            Provider::Mistral | Provider::GeminiTranscribe | Provider::OpenAiTranscribe | Provider::Whisper => true,
+            Provider::Mistral | Provider::GeminiTranscribe | Provider::OpenAiTranscribe | Provider::Whisper | Provider::LmStudio => true,
         }
     }
 }

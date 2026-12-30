@@ -85,6 +85,8 @@ export const api = {
 	writeHistory: (id: string, contents: string) => invoke<void>('write_history', { id, contents }),
 	pauseSession: (paused: boolean) => invoke<void>('pause_session', { paused }),
 	appendHistory: (id: string, contents: string) => invoke<void>('append_history', { id, contents }),
+	appendCaptionLog: (filename: string, contents: string) =>
+		invoke<void>('append_caption_log', { filename, contents }),
 	/** The saved sessions, with contents only for those not in `known` at the same length.
 	 *  See `createHistoryCache`. */
 	listHistory: (known: [id: string, length: number][]) =>
@@ -111,9 +113,17 @@ export const api = {
 	startAudioTest: (
 		source: AudioSource,
 		micDevice: string | null,
+		preferHeadsetMic: boolean,
 		systemDeviceId: string | null = null,
 		systemCapture?: SystemCapture
-	) => invoke<void>('start_audio_test', { source, micDevice, systemDeviceId, systemCapture }),
+	) =>
+		invoke<void>('start_audio_test', {
+			source,
+			micDevice,
+			preferHeadsetMic,
+			systemDeviceId,
+			systemCapture
+		}),
 	stopAudioTest: () => invoke<void>('stop_audio_test'),
 
 	setOverlayClickThrough: (enabled: boolean) =>
@@ -180,8 +190,12 @@ export const api = {
 
 	/** Hold the system-wide Pause and Show/hide overlay keys while both are true, release them
 	 *  otherwise. Answers which keys are held and which the system refused. */
-	setGlobalShortcuts: (enabled: boolean, sessionActive: boolean) =>
-		invoke<GlobalShortcutStatus>('set_global_shortcuts', { enabled, sessionActive }),
+	setGlobalShortcuts: (enabled: boolean, sessionActive: boolean, mediaKeyEnabled: boolean) =>
+		invoke<GlobalShortcutStatus>('set_global_shortcuts', {
+			enabled,
+			sessionActive,
+			mediaKeyEnabled
+		}),
 
 	/** Put the window away without ending anything — session, overlay and transcript all
 	 *  carry on, and the tray is how they come back. */
@@ -225,6 +239,10 @@ export const api = {
 	skipUpdateVersion: () => invoke<UpdateStatus>('skip_update_version'),
 	/** Open the release page of the version on offer; the core builds its address. */
 	openReleasePage: () => invoke<void>('open_release_page'),
+
+	/** The `--start`/`--toggle` this launch was opened with, once. Null on a plain launch;
+	 *  the window asks after mounting, when the setup it would start is on screen. */
+	takePendingCliCommand: () => invoke<TrayCommand | null>('take_pending_cli_command'),
 
 	/** Push session and overlay state onto the tray menu, so it cannot describe a state the
 	 *  app has already left. */

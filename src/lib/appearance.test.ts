@@ -268,7 +268,7 @@ describe('reading an overlay push back', () => {
 
 	it('clamps any numeric hold, and gives a non-finite one the shipped hold', () => {
 		expect(fromOverlayConfig({ holdSeconds: 999 }, before).hold).toBe(HOLD_SECONDS_MAX);
-		expect(fromOverlayConfig({ holdSeconds: 0 }, before).hold).toBe(HOLD_SECONDS_MIN);
+		expect(fromOverlayConfig({ holdSeconds: 0 }, before).hold).toBe(0);
 		expect(fromOverlayConfig({ holdSeconds: Number.NaN }, before).hold).toBe(
 			DEFAULT_APPEARANCE.hold
 		);

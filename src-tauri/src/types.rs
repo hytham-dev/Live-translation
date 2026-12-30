@@ -339,8 +339,14 @@ pub struct StartOptions {
     /// Run Whisper on the graphics processor where there is a usable one (Metal on a Mac, the
     /// Vulkan helper on Windows). On unless the operator turns it off; older front-ends that
     /// omit it get the default.
-    #[serde(default = "graphics_by_default")]
+    #[serde(default = "on_by_default")]
     pub whisper_gpu: bool,
+    /// With System default as the microphone, prefer a connected headset (a Poly, a
+    /// Bluetooth hands-free endpoint, …) over the on-board microphone the system
+    /// default often is (`audio::capture::headset_score`). On unless the operator
+    /// turns it off; an explicitly chosen microphone always wins.
+    #[serde(default = "on_by_default")]
+    pub prefer_headset_mic: bool,
     /// With Both sources, leave out room-microphone lines that repeat what the system audio was
     /// captioned with (`echo.rs`). Off unless the operator turns it on.
     #[serde(default)]
@@ -362,7 +368,7 @@ pub struct StartOptions {
     pub lmstudio_model: Option<String>,
 }
 
-fn graphics_by_default() -> bool {
+fn on_by_default() -> bool {
     true
 }
 
@@ -580,6 +586,10 @@ pub struct AudioDevice {
     pub id: String,
     pub name: String,
     pub is_default: bool,
+    /// How strongly the name reads as a headset microphone (`audio::capture::headset_score`);
+    /// 0 for outputs and for microphones that do not. The interface names the device the
+    /// headset preference would open from this, so the rule lives in one place.
+    pub headset_score: u32,
 }
 
 /// Event names emitted to the front-end. Mirror `EVT` in types.ts.

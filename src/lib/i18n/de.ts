@@ -493,6 +493,10 @@ export const de: Messages = {
 		noMicrophone: 'Kein Mikrofon gefunden',
 		/** Appended to the name of the device Windows would pick on its own. */
 		isDefault: (name: string) => `${name} (Standard)`,
+		preferHeadset: 'Headset-Mikrofon bevorzugen',
+		preferHeadsetNote:
+			'Standardmäßig ein. Mit dem oben gewählten Systemstandard wird ein verbundenes Headset (Poly, Jabra, Bluetooth-Freisprechen …) statt des eingebauten Mikrofons verwendet. Ein selbst gewähltes Mikrofon hat immer Vorrang, und trennt sich das Headset, fällt die Sitzung auf den Systemstandard zurück.',
+		preferHeadsetChosen: (name: string) => `Headset bevorzugt: ${name} wird verwendet.`,
 
 		geminiLanguageHint:
 			'Gemini schreibt Untertitel in der gesprochenen Sprache. Wählen Sie sie, wenn Sie sie kennen: Kurze Sätze werden dann sicherer erkannt. Die automatische Erkennung folgt Sprechenden, die die Sprache wechseln.',

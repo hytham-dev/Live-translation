@@ -17,7 +17,9 @@ vi.mock('./tauri', () => ({
 			startSession: native.startSession,
 			hasApiKey: native.hasApiKey,
 			listMicrophones: native.listMicrophones,
-			listOutputs: vi.fn().mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true }]),
+			listOutputs: vi
+				.fn()
+				.mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true, headsetScore: 0 }]),
 			listApplications: vi.fn().mockResolvedValue({ supported: true, applications: [] }),
 			onDeviceReadiness: vi.fn().mockResolvedValue({ ready: true }),
 			readRecovery: vi.fn().mockResolvedValue(null)
@@ -85,7 +87,9 @@ beforeEach(() => {
 	applyStatus({ state: 'idle' });
 	options.set(translation);
 	native.hasApiKey.mockResolvedValue(true);
-	native.listMicrophones.mockResolvedValue([{ id: 'mic-1', name: 'Mic', isDefault: true }]);
+	native.listMicrophones.mockResolvedValue([
+		{ id: 'mic-1', name: 'Mic', isDefault: true, headsetScore: 0 }
+	]);
 	localStorage.removeItem(PROFILES_KEY);
 	// Agreed already: the question has its own test below.
 	aiConsent.set(['Gemini', 'OpenAI', 'Mistral']);
@@ -109,7 +113,8 @@ it('holds Rehearse, like Start, while a meeting profile is loading', async () =>
 	native.listMicrophones.mockImplementationOnce(
 		() =>
 			new Promise((resolve) => {
-				finishLoading = () => resolve([{ id: 'mic-1', name: 'Mic', isDefault: true }]);
+				finishLoading = () =>
+					resolve([{ id: 'mic-1', name: 'Mic', isDefault: true, headsetScore: 0 }]);
 			})
 	);
 	await fireEvent.click(view.getByRole('button', { name: 'Manage profiles' }));

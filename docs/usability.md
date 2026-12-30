@@ -53,6 +53,17 @@ with the system audio. The comparison is made on the words, so a microphone that
 badly, in a noisy room or at a low volume, can still let a copy through. With headphones, leave
 the setting off.
 
+## Prefer a headset microphone
+
+With **System default** chosen as the microphone device, **Prefer a headset microphone**
+(on by default, under the microphone picker in *Where the audio comes from*) opens a
+connected headset — a Poly or Jabra, a Bluetooth hands-free endpoint, earbuds — instead of
+the on-board microphone the system default so often is. The setup names the headset it
+will use. A microphone you pick yourself always wins over the preference, and turning the
+switch off restores the plain system default. If the headset disconnects mid-session,
+capture falls back to the system default on its own. The recognition is by device name,
+so a headset with an unusual name may be missed: pick it explicitly in the picker then.
+
 ## Pause
 
 **Pause** (beside Stop, or Ctrl+Shift+P) holds the session, clock and transcript together during a

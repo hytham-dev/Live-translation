@@ -113,9 +113,17 @@ export const api = {
 	startAudioTest: (
 		source: AudioSource,
 		micDevice: string | null,
+		preferHeadsetMic: boolean,
 		systemDeviceId: string | null = null,
 		systemCapture?: SystemCapture
-	) => invoke<void>('start_audio_test', { source, micDevice, systemDeviceId, systemCapture }),
+	) =>
+		invoke<void>('start_audio_test', {
+			source,
+			micDevice,
+			preferHeadsetMic,
+			systemDeviceId,
+			systemCapture
+		}),
 	stopAudioTest: () => invoke<void>('stop_audio_test'),
 
 	setOverlayClickThrough: (enabled: boolean) =>

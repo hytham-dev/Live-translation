@@ -496,6 +496,10 @@ export const fr: Messages = {
 		noMicrophone: 'Aucun microphone détecté',
 		/** Appended to the name of the device Windows would pick on its own. */
 		isDefault: (name: string) => `${name} (par défaut)`,
+		preferHeadset: 'Préférer le micro d’un casque',
+		preferHeadsetNote:
+			'Activé par défaut. Avec le périphérique par défaut choisi ci-dessus, un casque connecté (Poly, Jabra, Bluetooth mains libres…) est utilisé plutôt que le micro intégré. Un microphone que vous choisissez vous-même a toujours priorité, et si le casque se déconnecte, la session revient au périphérique par défaut.',
+		preferHeadsetChosen: (name: string) => `Casque préféré : ${name} sera utilisé.`,
 
 		geminiLanguageHint:
 			'Gemini écrit les sous-titres dans la langue parlée. Choisissez-la si vous la connaissez, pour fiabiliser les phrases courtes. La détection automatique suit un orateur qui change de langue.',

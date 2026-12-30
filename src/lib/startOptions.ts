@@ -101,6 +101,8 @@ export function normalizeStartOptions(parsed: unknown): StartOptions {
 			? { lmstudioModel: stored.lmstudioModel }
 			: {}),
 		...(stored.dropMicEcho === true ? { dropMicEcho: true } : {}),
+		// On by default, so only an explicit off is kept, as with `whisperGpu`.
+		...(stored.preferHeadsetMic === false ? { preferHeadsetMic: false } : {}),
 		// Remember the privacy choice, never restore a PID across app launches.
 		...((stored.systemCapture as { kind?: string } | null)?.kind === 'application'
 			? { systemCapture: { kind: 'application' as const, process: null } }

@@ -156,7 +156,7 @@ it('lets a capture failure hold the saved devices without refusing an audio test
 			startAudioTest,
 			listMicrophones: vi
 				.fn()
-				.mockResolvedValue([{ id: 'mic-1', name: 'Available', isDefault: true }]),
+				.mockResolvedValue([{ id: 'mic-1', name: 'Available', isDefault: true, headsetScore: 0 }]),
 			listOutputs: vi.fn().mockResolvedValue([])
 		}
 	);
@@ -179,8 +179,12 @@ it('words its own status messages where they are read', async () => {
 		{
 			...api,
 			startAudioTest,
-			listMicrophones: vi.fn().mockResolvedValue([{ id: 'mic-1', name: 'Mic', isDefault: true }]),
-			listOutputs: vi.fn().mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true }])
+			listMicrophones: vi
+				.fn()
+				.mockResolvedValue([{ id: 'mic-1', name: 'Mic', isDefault: true, headsetScore: 0 }]),
+			listOutputs: vi
+				.fn()
+				.mockResolvedValue([{ id: 'render-1', name: 'Dock', isDefault: true, headsetScore: 0 }])
 		}
 	);
 	try {
@@ -280,7 +284,7 @@ it('falls back to the default microphone when a saved device disappears', async 
 			...api,
 			listMicrophones: vi
 				.fn()
-				.mockResolvedValue([{ id: 'mic-1', name: 'Available', isDefault: true }]),
+				.mockResolvedValue([{ id: 'mic-1', name: 'Available', isDefault: true, headsetScore: 0 }]),
 			listOutputs: vi.fn().mockResolvedValue([])
 		}
 	);

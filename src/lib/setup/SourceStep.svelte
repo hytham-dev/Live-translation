@@ -8,6 +8,7 @@
 	import { t } from '../i18n';
 	import { micLevel, options, systemLevel } from '../stores';
 	import { preflightContext } from '../operatorContext';
+	import { preferredHeadset } from '../audioDevices';
 	import type { SetupActions } from '../setupActions';
 
 	/** Step 02: where the audio comes from — the room, the computer's sound, or both — with the
@@ -28,6 +29,13 @@
 	const preflight = preflightContext();
 	// Only then are applications listed: see `SystemCapturePicker`.
 	const applicationCapture = $derived(usesSystem && $options.systemCapture?.kind === 'application');
+	// The headset System default would open, named so the preference is never a
+	// surprise: only while no device is picked explicitly and the switch is on.
+	const headset = $derived(
+		!$options.micDeviceId && !$options.micDeviceName && $options.preferHeadsetMic !== false
+			? preferredHeadset(preflight.microphones)
+			: null
+	);
 
 	// The button shows itself busy only for the refresh it asked for. Changing mode or engine
 	// re-lists devices too, and that quick background pass used to flash its label.
@@ -157,6 +165,19 @@
 				{/each}
 			</Select>
 		</Field>
+		<Preference
+			label={$t.rail.preferHeadset}
+			note={$t.rail.preferHeadsetNote}
+			checked={$options.preferHeadsetMic !== false}
+			disabled={locked}
+			onchange={(on) => {
+				preflight.invalidateAudioTest();
+				$options = { ...$options, preferHeadsetMic: on ? undefined : false };
+			}}
+		/>
+		{#if headset}
+			<p class="hint">{$t.rail.preferHeadsetChosen(headset.name)}</p>
+		{/if}
 	{/if}
 
 	{#if usesSystem && $options.provider !== 'ondevice'}

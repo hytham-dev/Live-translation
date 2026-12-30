@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
-import { validateDevices } from './audioDevices';
+import { preferredHeadset, validateDevices } from './audioDevices';
 import { createPreflightController } from './preflightController.svelte';
 import { api } from './tauri';
 import { options, statusMessage } from './stores';
 import { DEFAULT_START_OPTIONS } from './startOptions';
 
-const mic = { id: 'mic-1', name: 'USB mic', isDefault: true };
-const output = { id: 'render-1', name: 'Dock speakers', isDefault: true };
+const mic = { id: 'mic-1', name: 'USB mic', isDefault: true, headsetScore: 0 };
+const output = { id: 'render-1', name: 'Dock speakers', isDefault: true, headsetScore: 0 };
 
 it('output endpoint changes do not alter application capture settings', () => {
 	const current = {
@@ -39,7 +39,7 @@ it('application capture passes a stable process identity and never falls back wh
 	await probe.refreshApplications();
 	expect(probe.applicationReady(get(options))).toBe(true);
 	await probe.startAudioTest();
-	expect(startAudioTest).toHaveBeenCalledWith('both', mic.id, output.id, {
+	expect(startAudioTest).toHaveBeenCalledWith('both', mic.id, true, output.id, {
 		kind: 'application',
 		process
 	});
@@ -126,8 +126,8 @@ it('updates a default-change notification without rewriting an explicit selectio
 			...api,
 			listMicrophones: vi.fn().mockResolvedValue([mic]),
 			listOutputs: vi.fn().mockResolvedValue([
-				{ ...output, isDefault: false },
-				{ ...output, id: 'render-2', isDefault: true }
+				{ ...output, isDefault: false, headsetScore: 0 },
+				{ ...output, id: 'render-2', isDefault: true, headsetScore: 0 }
 			])
 		}
 	);
@@ -202,5 +202,29 @@ it('passes the chosen endpoints to level-only capture', async () => {
 		{ ...api, startAudioTest }
 	);
 	await probe.startAudioTest();
-	expect(startAudioTest).toHaveBeenCalledWith(get(options).source, mic.id, output.id, undefined);
+	expect(startAudioTest).toHaveBeenCalledWith(
+		get(options).source,
+		mic.id,
+		true,
+		output.id,
+		undefined
+	);
+});
+
+it('names the headset System default would open, as the core chooses it', () => {
+	const onboard = { id: 'a', name: 'Microphone Array', isDefault: true, headsetScore: 0 };
+	const bluetooth = { id: 'b', name: 'Bluetooth Microphone', isDefault: false, headsetScore: 60 };
+	const poly = { id: 'c', name: 'Poly Focus 415', isDefault: false, headsetScore: 80 };
+	expect(preferredHeadset([onboard])).toBeNull();
+	expect(preferredHeadset([onboard, bluetooth, poly])).toBe(poly);
+	// A tie goes to the system default, then to list order.
+	expect(
+		preferredHeadset([
+			{ ...poly, isDefault: true },
+			{ ...bluetooth, headsetScore: 80 }
+		])?.id
+	).toBe('c');
+	expect(preferredHeadset([poly, { ...bluetooth, headsetScore: 80 }])).toBe(poly);
+	// Below the threshold is not a headset, whatever it is called.
+	expect(preferredHeadset([{ ...poly, headsetScore: 39 }])).toBeNull();
 });

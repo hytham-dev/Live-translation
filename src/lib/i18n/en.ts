@@ -522,6 +522,11 @@ export const en = {
 		noMicrophone: 'No microphone found',
 		/** Appended to the name of the device Windows would pick on its own. */
 		isDefault: (name: string) => `${name} (default)`,
+		preferHeadset: 'Prefer a headset microphone',
+		preferHeadsetNote:
+			'On by default. With System default chosen above, a connected headset (Poly, Jabra, Bluetooth hands-free…) is used instead of the on-board microphone. A microphone you pick yourself always wins, and if the headset disconnects the session falls back to the system default.',
+		/** Names the headset System default will open, under the microphone picker. */
+		preferHeadsetChosen: (name: string) => `Headset preferred: ${name} will be used.`,
 
 		/** Step 04 with Gemini Transcribe, under its spoken-language picker. */
 		geminiLanguageHint:

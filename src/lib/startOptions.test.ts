@@ -17,6 +17,20 @@ it('keeps the echo filter only when it was turned on', () => {
 	expect(normalizeStartOptions(saved)).not.toHaveProperty('dropMicEcho');
 });
 
+it('keeps the headset preference only when it was turned off', () => {
+	const saved = {
+		source: 'microphone',
+		mode: 'transcribe',
+		provider: 'whisper',
+		targetLanguage: 'en'
+	};
+	expect(normalizeStartOptions({ ...saved, preferHeadsetMic: false }).preferHeadsetMic).toBe(false);
+	expect(normalizeStartOptions({ ...saved, preferHeadsetMic: true })).not.toHaveProperty(
+		'preferHeadsetMic'
+	);
+	expect(normalizeStartOptions(saved)).not.toHaveProperty('preferHeadsetMic');
+});
+
 it('restores application scope without restoring an old process identity', () => {
 	storing({
 		source: 'both',

@@ -289,6 +289,10 @@ export interface StartOptions {
 	 *  captioned with (`echo.rs`). Absent means off. */
 	dropMicEcho?: boolean;
 	spokenLanguage?: string | null;
+	/** With System default as the microphone, prefer a connected headset over the
+	 *  on-board microphone. Absent means on; an explicitly chosen device always wins.
+	 *  Keep in sync with `StartOptions` in types.rs. */
+	preferHeadsetMic?: boolean;
 	/** Input device name for the microphone; null = system default. */
 	micDeviceName?: string | null;
 	micDeviceId?: string | null;
@@ -420,6 +424,9 @@ export interface AudioDevice {
 	id: string;
 	name: string;
 	isDefault: boolean;
+	/** How strongly the name reads as a headset microphone, scored in the core
+	 *  (`headset_score`); 0 for outputs and non-headsets. 40 and up counts. */
+	headsetScore: number;
 }
 
 /** Live overlay appearance/behaviour, pushed from the operator window to the overlay. */

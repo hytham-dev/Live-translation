@@ -70,6 +70,7 @@ impl SessionManager {
         app: &AppHandle,
         source: AudioSource,
         mic_device: Option<String>,
+        prefer_headset_mic: bool,
         system_device_id: Option<String>,
         system_capture: SystemCapture,
     ) -> Result<()> {
@@ -93,6 +94,7 @@ impl SessionManager {
         let level_tx = spawn_level_forwarder(app);
         let capture = CaptureTarget {
             mic_name: mic_device,
+            prefer_headset_mic,
             system_id: system_device_id,
             system_capture,
         };

@@ -203,6 +203,7 @@ export class PreflightController {
 			await this.#api.startAudioTest(
 				selected.source,
 				selected.micDeviceId ?? selected.micDeviceName ?? null,
+				selected.preferHeadsetMic !== false,
 				selected.systemDeviceId ?? null,
 				selected.systemCapture
 			);
